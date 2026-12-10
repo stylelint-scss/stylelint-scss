@@ -1,6 +1,8 @@
+import { isRegExp, isString } from "../../utils/validateTypes.js";
 import atRuleParamIndex from "../../utils/atRuleParamIndex.js";
 import namespace from "../../utils/namespace.js";
 import optionsHaveIgnored from "../../utils/optionsHaveIgnored.js";
+import optionsMatches from "../../utils/optionsMatches.js";
 import { parseFunctionArguments } from "../../utils/parseFunctionArguments.js";
 import ruleUrl from "../../utils/ruleUrl.js";
 import stylelint from "stylelint";
@@ -33,7 +35,8 @@ function rule(expectation, options) {
       {
         actual: options,
         possible: {
-          ignore: ["single-argument"]
+          ignore: ["single-argument"],
+          ignoreMixins: [isString, isRegExp]
         },
         optional: true
       }
@@ -59,6 +62,12 @@ function rule(expectation, options) {
         argsString.index === -1 ||
         argsString[0].length === 2
       ) {
+        return;
+      }
+
+      const mixinName = atRule.params.slice(0, argsString.index).trim();
+
+      if (optionsMatches(options, "ignoreMixins", mixinName)) {
         return;
       }
 
