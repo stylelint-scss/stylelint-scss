@@ -100,3 +100,39 @@ The following patterns are *not* considered warnings:
   @include reset(20);
 }
 ```
+
+### `ignoreMixins: ["/regex/", /regex/, "string"]`
+
+Ignore specified mixins. Accepts exact strings, `"/regex/"` strings (supporting no flags or only the `i` flag), and `RegExp` objects (for other flags). Namespaced calls like `ns.foo` are matched by their full name (`ns.foo`).
+
+Given:
+
+```js
+["always", { ignoreMixins: ["/^my-/i", "custom", "ns.foo"] }];
+```
+
+The following patterns are *not* considered warnings:
+
+```scss
+.foo {
+  @include custom(20, 30);
+}
+```
+
+```scss
+.foo {
+  @include my-mixin(20, 30);
+}
+```
+
+```scss
+.foo {
+  @include MY-MIXIN(20, 30);
+}
+```
+
+```scss
+.foo {
+  @include ns.foo(20, 30);
+}
+```
