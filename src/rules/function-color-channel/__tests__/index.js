@@ -41,6 +41,44 @@ testRule({
       `,
       description:
         "ignores a color function inside the filter property when multiple values are used"
+    },
+    {
+      code: `
+        @use 'sass:color';
+        @function get-red($color) {
+          @return "#{color.channel($color, "red")}";
+        }
+      `,
+      description: "accepts the color.channel function in @return"
+    },
+    {
+      code: `
+        @function get-red($color) {
+          @return "\\#{red($color)}";
+        }
+      `,
+      description: "ignores an escaped interpolation in @return"
+    },
+    {
+      code: `
+        @function red($color) {
+          @return $color;
+        }
+        @function get-red($color) {
+          @return red($color);
+        }
+      `,
+      description: "ignores a function defined with @function in the file"
+    },
+    {
+      code: `
+        @use 'sass:color';
+        @function get-red($color) {
+          @return (x:// color.red($color)
+            1);
+        }
+      `,
+      description: "ignores the color.red function in a comment in @return"
     }
   ],
 
@@ -287,6 +325,96 @@ testRule({
       column: 20,
       endLine: 4,
       endColumn: 35
+    },
+    {
+      code: `
+        @use 'sass:color';
+        @function get-alpha($color) {
+          @return color.alpha($color);
+        }
+      `,
+      description: "does not accept the color.alpha function in @return",
+      message: messages.expected,
+      line: 4,
+      column: 19,
+      endLine: 4,
+      endColumn: 30
+    },
+    {
+      code: `
+        @use 'sass:color';
+        @function color-to-rgb-string($hexColor) {
+          @return "#{color.red($hexColor)}, #{color.green($hexColor)}, #{blue($hexColor)}";
+        }
+      `,
+      description:
+        "does not accept color functions in interpolation in @return",
+      warnings: [
+        {
+          message: messages.expected,
+          line: 4,
+          column: 22,
+          endLine: 4,
+          endColumn: 31
+        },
+        {
+          message: messages.expected,
+          line: 4,
+          column: 47,
+          endLine: 4,
+          endColumn: 58
+        },
+        {
+          message: messages.expected,
+          line: 4,
+          column: 74,
+          endLine: 4,
+          endColumn: 78
+        }
+      ]
+    },
+    {
+      code: `
+        @function get-red($color) {
+          @return "#{if(true, '}', red($color))}";
+        }
+      `,
+      description:
+        "does not accept the red function after a brace in a string in interpolation",
+      message: messages.expected,
+      line: 3,
+      column: 36,
+      endLine: 3,
+      endColumn: 39
+    },
+    {
+      code: `
+        @function get-red($color) {
+          @return 1 /* note */ + red($color);
+        }
+      `,
+      description:
+        "does not accept the red function after a comment in @return",
+      message: messages.expected,
+      line: 3,
+      column: 34,
+      endLine: 3,
+      endColumn: 37
+    },
+    {
+      code: `
+        @use 'sass:color';
+        @function get-red($color) {
+          @return (url(//cdn.example.com/a.png), color.red($color));
+        }
+      `,
+      description:
+        "does not accept the color.red function after an unquoted url in @return",
+      message: messages.expected,
+      line: 4,
+      column: 50,
+      endLine: 4,
+      endColumn: 59
     }
   ]
 });
