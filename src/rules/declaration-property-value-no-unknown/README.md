@@ -50,6 +50,11 @@ a { top: red; }
 a { top: unknown; }
 ```
 
+<!-- prettier-ignore -->
+```css
+a { top: null !important; }
+```
+
 The following patterns are _not_ considered problems:
 
 <!-- prettier-ignore -->
@@ -60,6 +65,11 @@ a { top: 0; }
 <!-- prettier-ignore -->
 ```css
 a { top: var(--foo); }
+```
+
+<!-- prettier-ignore -->
+```css
+a { top: null; }
 ```
 
 ## Optional secondary options
