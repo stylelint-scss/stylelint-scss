@@ -1,3 +1,7 @@
+import { describe, it } from "node:test";
+
+import testRule from "../../../testUtils/testRule.js";
+
 import rule, { calculationOperatorSpaceChecker } from "../index.js";
 import postcss from "postcss";
 
@@ -12,7 +16,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -179,7 +182,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   reject: [
     {
@@ -233,7 +235,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   reject: [
     {
@@ -268,7 +269,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -315,7 +315,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   reject: [
     {
@@ -342,7 +341,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   reject: [
     {
@@ -456,7 +454,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -531,7 +528,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -594,7 +590,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -636,7 +631,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -727,7 +721,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -766,7 +759,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   reject: [
     {
@@ -830,7 +822,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -877,7 +868,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   reject: [
     {
@@ -914,7 +904,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -986,7 +975,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   reject: [
     {
@@ -1011,7 +999,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -1029,7 +1016,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -1316,7 +1302,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -1361,7 +1346,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -1475,7 +1459,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -1585,7 +1568,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -1784,7 +1766,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -1816,7 +1797,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -1851,7 +1831,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -1943,7 +1922,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -2020,7 +1998,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   reject: [
     {
@@ -2070,7 +2047,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -2126,7 +2102,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -2805,7 +2780,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -2912,7 +2886,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -2943,7 +2916,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -2990,7 +2962,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [],
 
@@ -3033,7 +3004,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -3087,7 +3057,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -3130,7 +3099,6 @@ testRule({
   ruleName,
   config: [true],
   syntax: "html",
-  skipBasicChecks: true,
   skip: true,
 
   accept: [
@@ -3172,7 +3140,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -3212,7 +3179,7 @@ testRule({
 });
 
 describe("calculationOperatorSpaceChecker", () => {
-  it("skips declarations without a value", () => {
+  it("skips declarations without a value", t => {
     const root = postcss.parse("a { width: 1 +1; }");
 
     root.first.append(postcss.decl({ prop: "height" }));
@@ -3225,6 +3192,6 @@ describe("calculationOperatorSpaceChecker", () => {
       checker: check => checks.push(check)
     });
 
-    expect(checks).toEqual([]);
+    t.assert.deepStrictEqual(checks, []);
   });
 });

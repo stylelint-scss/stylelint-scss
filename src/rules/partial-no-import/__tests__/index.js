@@ -1,3 +1,5 @@
+import testRule from "../../../testUtils/testRule.js";
+
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import rule from "../index.js";

@@ -1,14 +1,16 @@
+import { describe, it } from "node:test";
+
 import { isCustomPropertyName } from "../isCustomPropertyName.js";
 
 describe("isCustomPropertyName", () => {
-  it("returns true for custom properties", () => {
-    expect(isCustomPropertyName("--foo")).toBe(true);
-    expect(isCustomPropertyName("--foo-bar")).toBe(true);
+  it("returns true for custom properties", t => {
+    t.assert.strictEqual(isCustomPropertyName("--foo"), true);
+    t.assert.strictEqual(isCustomPropertyName("--foo-bar"), true);
   });
 
-  it("returns false for other properties", () => {
-    expect(isCustomPropertyName("color")).toBe(false);
-    expect(isCustomPropertyName("-webkit-appearance")).toBe(false);
-    expect(isCustomPropertyName("$foo")).toBe(false);
+  it("returns false for other properties", t => {
+    t.assert.strictEqual(isCustomPropertyName("color"), false);
+    t.assert.strictEqual(isCustomPropertyName("-webkit-appearance"), false);
+    t.assert.strictEqual(isCustomPropertyName("$foo"), false);
   });
 });

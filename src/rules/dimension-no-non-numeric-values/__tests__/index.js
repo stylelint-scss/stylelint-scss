@@ -1,3 +1,5 @@
+import testRule from "../../../testUtils/testRule.js";
+
 import rule, { units } from "../index.js";
 
 const { ruleName, messages } = rule;

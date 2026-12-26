@@ -1,3 +1,5 @@
+import testRule from "../../../testUtils/testRule.js";
+
 import { stripIndent } from "common-tags";
 
 import rule from "../index.js";

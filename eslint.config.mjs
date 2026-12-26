@@ -1,18 +1,22 @@
 import stylelintConfig from "eslint-config-stylelint";
-import stylelintJestConfig from "eslint-config-stylelint/jest";
 
 export default [
   ...stylelintConfig,
-  ...stylelintJestConfig,
   {
     files: ["**/*.js"],
     languageOptions: {
       ecmaVersion: "latest",
-      globals: {
-        dedent: "readonly",
-        testRule: "readonly"
-      },
       sourceType: "module"
+    }
+  },
+  {
+    files: ["**/__tests__/**"],
+    rules: {
+      "n/no-unsupported-features/node-builtins": [
+        "error",
+        // `engines` also allows Node.js 21, which isn't tested.
+        { version: "^20.19.0 || >=22" }
+      ]
     }
   }
 ];

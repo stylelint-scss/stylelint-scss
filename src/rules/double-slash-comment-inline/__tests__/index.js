@@ -1,3 +1,5 @@
+import testRule from "../../../testUtils/testRule.js";
+
 import rule from "../index.js";
 
 const { ruleName, messages } = rule;
@@ -10,7 +12,6 @@ testRule({
   ruleName,
   config: ["always"],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -125,7 +126,6 @@ testRule({
   ruleName,
   config: ["always", { ignore: ["stylelint-commands"] }],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -149,7 +149,6 @@ testRule({
   ruleName,
   config: ["never"],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -254,7 +253,6 @@ testRule({
   ruleName,
   config: ["never", { ignore: ["stylelint-commands"] }],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
