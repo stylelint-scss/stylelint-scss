@@ -69,6 +69,23 @@ const meta = {
 
 const SYNTAX_DESCRIPTOR = /^syntax$/i;
 
+// A color Sass functions accept, which excludes `currentcolor` and `color-mix()`.
+const SASS_COLOR = "[ <hex-color> | <named-color> | <color-function> ]";
+
+// Sass color functions named like CSS ones.
+// https://sass-lang.com/documentation/modules/#global-functions
+const SASS_TYPES = {
+  "rgb()": `${syntaxPatches.types["rgb()"]} | rgb( ${SASS_COLOR} , <alpha-value> )`,
+  "rgba()": `${syntaxPatches.types["rgba()"]} | rgba( ${SASS_COLOR} , <alpha-value> )`,
+  "color-function": `${syntaxPatches.types["color-function"]}
+    | grayscale( ${SASS_COLOR} )
+    | invert( ${SASS_COLOR} [ , <number-percentage> [ , <ident> ]? ]? )
+    | saturate( ${SASS_COLOR} , <number-percentage> )`,
+  "opacity-value": `| opacity( ${SASS_COLOR} )`
+};
+
+const UPPERCASE_FUNCTION = /[A-Z][\w-]*\(/;
+
 const UNSUPPORTED_FUNCTIONS_IN_CSSTREE = new Set([
   "clamp",
   "min",
@@ -134,13 +151,6 @@ const rule = (primary, secondaryOptions) => {
     const userTypes = {
       ...languageSyntax?.types,
       ...secondaryOptions?.typesSyntax
-    };
-    const typesSyntax = {
-      ...syntaxPatches.types,
-      // Sass supports rgba(color, alpha).
-      // https://sass-lang.com/documentation/modules/#rgb
-      "rgba()": "| rgba( <hex-color> , <alpha-value>? )",
-      ...userTypes
     };
 
     const userFunctionTypes = Object.keys(userTypes).filter(name =>
@@ -208,10 +218,14 @@ const rule = (primary, secondaryOptions) => {
       }
     });
 
-    const forkedLexer = fork({
-      properties: propertiesSyntax,
-      types: typesSyntax
-    }).lexer;
+    const forkLexer = sassTypes =>
+      fork({
+        properties: propertiesSyntax,
+        types: { ...syntaxPatches.types, ...sassTypes, ...userTypes }
+      }).lexer;
+    const forkedLexer = forkLexer(SASS_TYPES);
+    /** @type {typeof forkedLexer | undefined} */
+    let cssLexer;
 
     // A syntax referencing an unknown type throws when matched, so leave it untyped.
     if (typedCustomPropertyNames.size > 0) {
@@ -297,6 +311,12 @@ const rule = (primary, secondaryOptions) => {
 
       if (containsNamespacedFunction(value)) return;
 
+      // Sass evaluates neither custom properties nor uppercase function names.
+      const lexer =
+        isCustomPropertyName(prop) || UPPERCASE_FUNCTION.test(value)
+          ? (cssLexer ??= forkLexer())
+          : forkedLexer;
+
       // Check if value contains math functions that need validation
       const [
         mathFuncResult,
@@ -305,7 +325,7 @@ const rule = (primary, secondaryOptions) => {
       ] = validateMathFunctions(
         value,
         prop,
-        forkedLexer,
+        lexer,
         typedCustomPropertyNames,
         declaredFunctions
       );
@@ -400,12 +420,8 @@ const rule = (primary, secondaryOptions) => {
         parent &&
         isAtRule(parent) &&
         !nestingSupportedAtKeywords.has(parent.name.toLowerCase())
-          ? forkedLexer.matchAtruleDescriptor(
-              parent.name,
-              prop,
-              cssTreeValueNode
-            )
-          : forkedLexer.matchProperty(
+          ? lexer.matchAtruleDescriptor(parent.name, prop, cssTreeValueNode)
+          : lexer.matchProperty(
               typedCustomPropertyNames.get(prop) ?? prop,
               cssTreeValueNode
             );
