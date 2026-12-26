@@ -1116,3 +1116,153 @@ testRule({
     }
   ]
 });
+
+testRule({
+  ruleName,
+  config: [
+    "always",
+    { ignoreMixins: ["custom", "/^my-/i", /mixin$/, "ns.foo"] }
+  ],
+  customSyntax: "postcss-scss",
+
+  accept: [
+    {
+      code: `
+      .b {
+        @include custom(20, 30);
+      }
+      `,
+      description: "Always and ignore mixins: ignored mixin by string."
+    },
+    {
+      code: `
+      .b {
+        @include MY-OTHER(20, 30);
+      }
+      `,
+      description:
+        "Always and ignore mixins: ignored mixin by case-insensitive regex string."
+    },
+    {
+      code: `
+      .b {
+        @include fmixin(20, 30);
+      }
+      `,
+      description: "Always and ignore mixins: ignored mixin by RegExp."
+    },
+    {
+      code: `
+      .b {
+        @include ns.foo(20, 30);
+      }
+      `,
+      description: "Always and ignore mixins: ignored namespaced mixin."
+    },
+    {
+      code: `
+      .b {
+        @include ns.foo(20, 30) using ($a) {
+          color: $a;
+        }
+      }
+      `,
+      description:
+        "Always and ignore mixins: ignored namespaced mixin with content block and using clause."
+    }
+  ],
+
+  reject: [
+    {
+      code: `
+      .b {
+        @include FMIXIN(20);
+      }
+      `,
+      line: 3,
+      column: 25,
+      endLine: 3,
+      endColumn: 27,
+      message: messages.expected,
+      description:
+        "Always and ignore mixins: mixin name's case does not match RegExp."
+    },
+    {
+      code: `
+      .b {
+        @include fcustom(20);
+      }
+      `,
+      line: 3,
+      column: 26,
+      endLine: 3,
+      endColumn: 28,
+      message: messages.expected,
+      description:
+        "Always and ignore mixins: mixin name does not match string or regex."
+    },
+    {
+      code: `
+      .b {
+        @include ns.custom(20);
+      }
+      `,
+      line: 3,
+      column: 28,
+      endLine: 3,
+      endColumn: 30,
+      message: messages.expected,
+      description:
+        "Always and ignore mixins: namespaced mixin does not match bare string."
+    },
+    {
+      code: `
+      .b {
+        @include custom(20, 30) {
+          @include reset(40px);
+        }
+      }
+      `,
+      line: 4,
+      column: 26,
+      endLine: 4,
+      endColumn: 30,
+      message: messages.expected,
+      description:
+        "Always and ignore mixins: non-ignored mixin inside ignored mixin content block."
+    }
+  ]
+});
+
+testRule({
+  ruleName,
+  config: ["never", { ignoreMixins: ["custom"] }],
+  customSyntax: "postcss-scss",
+
+  accept: [
+    {
+      code: `
+      .b {
+        @include custom($key: 1, $key2: 2);
+      }
+      `,
+      description: "Never and ignore mixins: ignored mixin."
+    }
+  ],
+
+  reject: [
+    {
+      code: `
+      .b {
+        @include reset($value: 40px);
+      }
+      `,
+      line: 3,
+      column: 24,
+      endLine: 3,
+      endColumn: 36,
+      message: messages.rejected,
+      description: "Never and ignore mixins: non-ignored mixin."
+    }
+  ]
+});
