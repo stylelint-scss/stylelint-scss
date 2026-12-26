@@ -675,6 +675,90 @@ testRule({
       description: "Sass rgba() function supporting hex values."
     },
     {
+      code: "a { color: rgba(red, 0.5); }",
+      description: "Sass rgba() with a named color"
+    },
+    {
+      code: "a { color: rgb(#fff, 50%); }",
+      description: "Sass rgb() with a color and alpha"
+    },
+    {
+      code: "a { color: rgba(rgb(1, 2, 3), 0.5); }",
+      description: "Sass rgba() with a color function"
+    },
+    {
+      code: "a { color: saturate(red, 10%); }",
+      description: "Sass saturate()"
+    },
+    {
+      code: "a { color: invert(#fff, 50%); }",
+      description: "Sass invert()"
+    },
+    {
+      code: "a { color: grayscale(red); }",
+      description: "Sass grayscale()"
+    },
+    {
+      code: "a { opacity: opacity(red); }",
+      description: "Sass opacity()"
+    },
+    {
+      code: "a { color: saturate(rgba(red, 0.5), 10%); }",
+      description: "Sass saturate() with a Sass rgba() color"
+    },
+    {
+      code: "a { color: invert(rgb(#fff, 50%)); }",
+      description: "Sass invert() with a Sass rgb() color"
+    },
+    {
+      code: "a { border: 1px solid rgba(black, 0.1); }",
+      description: "Sass rgba() in a shorthand"
+    },
+    {
+      code: "a { filter: saturate(10%) invert(1) grayscale(1) opacity(0.5); }",
+      description: "CSS filter functions"
+    },
+    {
+      code: "a { color: rgb(from red r g b / 50%); }",
+      description: "CSS relative color in rgb()"
+    },
+    {
+      code: "a { color: rgba(from red r g b / 50%); }",
+      description: "CSS relative color in rgba()"
+    },
+    {
+      code: "a { color: rgba(transparent, 0.5); }",
+      description: "Sass rgba() with transparent"
+    },
+    {
+      code: "a { color: invert(red, 50%, hsl); }",
+      description: "Sass invert() with a color space"
+    },
+    {
+      code: "a { border: 1px solid invert(red); }",
+      description: "Sass invert() in a shorthand"
+    },
+    {
+      code: "a { background: linear-gradient(saturate(red, 10%), blue); }",
+      description: "Sass saturate() inside a CSS function"
+    },
+    {
+      code: "a { color: rgba(invert(red), 0.5); }",
+      description: "Sass rgba() with a Sass invert() color"
+    },
+    {
+      code: "a { color: rgba(red, calc(1 - 0.5)); }",
+      description: "Sass rgba() with a math function"
+    },
+    {
+      code: "a { color: saturate(red, calc(5% + 5%)); }",
+      description: "Sass saturate() with a math function"
+    },
+    {
+      code: '@use "sass:color" as *; a { color: invert(red); }',
+      description: "Sass invert() from a module without a namespace"
+    },
+    {
       code: `
         border: solid #000 {
           width: 1px 1px 1px 7px;
@@ -1094,6 +1178,141 @@ testRule({
       description: "too few arguments in rgba()"
     },
     {
+      code: "a { color: rgba(currentcolor, 0.5); }",
+      message: messages.rejected("color", "rgba(currentcolor, 0.5)"),
+      line: 1,
+      column: 12,
+      endLine: 1,
+      endColumn: 35,
+      description: "currentcolor in Sass rgba()"
+    },
+    {
+      code: "a { color: rgba(#fff); }",
+      message: messages.rejected("color", "rgba(#fff)"),
+      line: 1,
+      column: 12,
+      endLine: 1,
+      endColumn: 22,
+      description: "Sass rgba() without alpha"
+    },
+    {
+      code: "a { color: saturate(10%); }",
+      message: messages.rejected("color", "saturate(10%)"),
+      line: 1,
+      column: 12,
+      endLine: 1,
+      endColumn: 25,
+      description: "CSS filter function as a color"
+    },
+    {
+      code: "a { color: saturate(red 10%); }",
+      message: messages.rejected("color", "saturate(red 10%)"),
+      line: 1,
+      column: 12,
+      endLine: 1,
+      endColumn: 29,
+      description: "Sass saturate() with a list as its first argument"
+    },
+    {
+      code: "a { color: SATURATE(red, 10%); }",
+      message: messages.rejected("color", "SATURATE(red, 10%)"),
+      line: 1,
+      column: 12,
+      endLine: 1,
+      endColumn: 30,
+      description: "uppercase saturate() is a CSS filter, not the Sass function"
+    },
+    {
+      code: "a { color: RGBA(#fff, 0.5); }",
+      message: messages.rejected("color", "RGBA(#fff, 0.5)"),
+      line: 1,
+      column: 12,
+      endLine: 1,
+      endColumn: 27,
+      description: "uppercase rgba() is not the Sass function"
+    },
+    {
+      code: "a { width: invert(red); }",
+      message: messages.rejected("width", "invert(red)"),
+      line: 1,
+      column: 12,
+      endLine: 1,
+      endColumn: 23,
+      description: "Sass invert() where a color is invalid"
+    },
+    {
+      code: "a { color: opacity(red); }",
+      message: messages.rejected("color", "opacity(red)"),
+      line: 1,
+      column: 12,
+      endLine: 1,
+      endColumn: 24,
+      description: "Sass opacity() returns a number"
+    },
+    {
+      code: "a { width: rgba(black, 0.1); }",
+      message: messages.rejected("width", "rgba(black, 0.1)"),
+      line: 1,
+      column: 12,
+      endLine: 1,
+      endColumn: 28,
+      description: "Sass rgba() where a color is invalid"
+    },
+    {
+      code: "a { border: 1foo solid saturate(red, 10%); }",
+      message: messages.rejected("border", "1foo"),
+      line: 1,
+      column: 13,
+      endLine: 1,
+      endColumn: 17,
+      description: "an unknown value next to Sass saturate()"
+    },
+    {
+      code: "a { color: saturate(red); }",
+      message: messages.rejected("color", "saturate(red)"),
+      line: 1,
+      column: 12,
+      endLine: 1,
+      endColumn: 25,
+      description: "too few arguments in Sass saturate()"
+    },
+    {
+      code: "a { color: saturate(red, 10%, 5); }",
+      message: messages.rejected("color", "saturate(red, 10%, 5)"),
+      line: 1,
+      column: 12,
+      endLine: 1,
+      endColumn: 33,
+      description: "too many arguments in Sass saturate()"
+    },
+    {
+      code: "a { color: grayscale(red, 10%); }",
+      message: messages.rejected("color", "grayscale(red, 10%)"),
+      line: 1,
+      column: 12,
+      endLine: 1,
+      endColumn: 31,
+      description: "too many arguments in Sass grayscale()"
+    },
+    {
+      code: '@property --foo { syntax: "<color>"; inherits: false; initial-value: red; } a { --foo: saturate(red, 10%); }',
+      message: messages.rejected("--foo", "saturate(red, 10%)", "<color>"),
+      line: 1,
+      column: 88,
+      endLine: 1,
+      endColumn: 106,
+      description: "Sass saturate() is not evaluated in a custom property"
+    },
+    {
+      code: '@property --foo { syntax: "<color>"; inherits: false; initial-value: red; } a { --foo: rgba(red, 0.5); }',
+      message: messages.rejected("--foo", "rgba(red, 0.5)", "<color>"),
+      line: 1,
+      column: 88,
+      endLine: 1,
+      endColumn: 102,
+      description: "Sass rgba() is not evaluated in a custom property"
+    },
+    {
       code: "a { color: rgb(from red, r, g, b); }",
       message: messages.rejected("color", "rgb(from red, r, g, b)"),
       line: 1,
@@ -1440,6 +1659,33 @@ testRule({
       column: 10,
       endLine: 1,
       endColumn: 13
+    }
+  ]
+});
+
+testRule({
+  ruleName,
+  config: [
+    true,
+    { typesSyntax: { "rgba()": "rgba( <hex-color> , <percentage> )" } }
+  ],
+
+  accept: [
+    {
+      code: "a { color: rgba(#fff, 50%); }",
+      description: "a Sass function overridden in typesSyntax"
+    }
+  ],
+
+  reject: [
+    {
+      code: "a { color: rgba(red, 0.5); }",
+      message: messages.rejected("color", "rgba(red, 0.5)"),
+      line: 1,
+      column: 12,
+      endLine: 1,
+      endColumn: 26,
+      description: "typesSyntax wins over the Sass function"
     }
   ]
 });
