@@ -1,7 +1,8 @@
+import atRuleParamIndex from "../../utils/atRuleParamIndex.js";
+import declarationValueIndex from "../../utils/declarationValueIndex.js";
 import namespace from "../../utils/namespace.js";
 import ruleUrl from "../../utils/ruleUrl.js";
 import stylelint from "stylelint";
-import valueParser from "postcss-value-parser";
 
 const { utils } = stylelint;
 
@@ -64,6 +65,46 @@ export const units = [
   "Hz",
   "kHz",
 
+  // Root font-relative lengths:
+  // https://www.w3.org/TR/css-values-4/#font-relative-lengths
+  "rex",
+  "rcap",
+  "rch",
+  "ric",
+
+  // Container query lengths:
+  // https://www.w3.org/TR/css-contain-3/#container-lengths
+  "cqw",
+  "cqh",
+  "cqi",
+  "cqb",
+  "cqmin",
+  "cqmax",
+
+  // Small, large and dynamic viewport-relative lengths:
+  // https://www.w3.org/TR/css-values-4/#viewport-relative-lengths
+  "svw",
+  "svh",
+  "svi",
+  "svb",
+  "svmin",
+  "svmax",
+  "lvw",
+  "lvh",
+  "lvi",
+  "lvb",
+  "lvmin",
+  "lvmax",
+  "dvw",
+  "dvh",
+  "dvi",
+  "dvb",
+  "dvmin",
+  "dvmax",
+
+  // Percentages:
+  "%",
+
   // Resolution units:
   // https://www.w3.org/TR/css-values-4/#resolution
   "dpi",
@@ -76,6 +117,123 @@ export const units = [
   "fr"
 ];
 
+const lowerCaseUnits = new Set(units.map(unit => unit.toLowerCase()));
+
+// Sass at-rules whose params are SassScript expressions
+const SASSSCRIPT_AT_RULES = new Set([
+  "return",
+  "include",
+  "if",
+  "else",
+  "each",
+  "for",
+  "while",
+  "debug",
+  "warn",
+  "error"
+]);
+
+const IDENT_CHAR = /[\w-]/;
+
+// Returns the index after the closing quote of the string starting at `start`
+function skipString(value, start) {
+  const quote = value[start];
+  let i = start + 1;
+
+  while (i < value.length && value[i] !== quote) {
+    if (value[i] === "\\") {
+      i += 2;
+    } else if (value[i] === "#" && value[i + 1] === "{") {
+      // The interpolated expression may contain quotes of its own
+      const end = skipBlock(value, i + 1);
+
+      i = end === -1 ? value.length : end;
+    } else {
+      i++;
+    }
+  }
+
+  return i + 1;
+}
+
+// Returns the index after the `}` closing the block opening at `start`
+function skipBlock(value, start) {
+  let depth = 0;
+  let i = start;
+
+  while (i < value.length) {
+    const char = value[i];
+
+    if (char === '"' || char === "'") {
+      i = skipString(value, i);
+      continue;
+    }
+
+    if (char === "{") {
+      depth++;
+    } else if (char === "}") {
+      depth--;
+
+      if (depth === 0) {
+        return i + 1;
+      }
+    }
+
+    i++;
+  }
+
+  return -1;
+}
+
+function findViolations(value) {
+  const violations = [];
+  let i = 0;
+
+  while (i < value.length) {
+    const char = value[i];
+
+    // Interpolation inside a quoted string is deliberate
+    if (char === '"' || char === "'") {
+      i = skipString(value, i);
+      continue;
+    }
+
+    if (char !== "#" || value[i + 1] !== "{") {
+      i++;
+      continue;
+    }
+
+    const end = skipBlock(value, i + 1);
+
+    if (end === -1) {
+      break;
+    }
+
+    const before = value[i - 1];
+    const unit = value.slice(end).match(/^[a-z%]+/i)?.[0];
+
+    if (unit && lowerCaseUnits.has(unit.toLowerCase())) {
+      const unitEnd = end + unit.length;
+      const after = value[unitEnd];
+      const isIdentifierBefore =
+        before !== undefined && (IDENT_CHAR.test(before) || before === "}");
+      const isIdentifierAfter =
+        after !== undefined &&
+        (IDENT_CHAR.test(after) ||
+          (after === "#" && value[unitEnd + 1] === "{"));
+
+      // `foo-#{$a}px` or `#{$a}px-foo` build identifiers on purpose
+      if (!isIdentifierBefore && !isIdentifierAfter) {
+        violations.push({ start: i, end: unitEnd, unit });
+      }
+    }
+
+    i = end;
+  }
+
+  return violations;
+}
+
 function rule(primary) {
   return (root, result) => {
     const validOptions = utils.validateOptions(result, ruleName, {
@@ -86,38 +244,34 @@ function rule(primary) {
       return;
     }
 
-    root.walkDecls(decl => {
-      valueParser(decl.value).walk(node => {
-        // All words are non-quoted, while strings are quoted.
-        // If quoted, it's probably a deliberate non-numeric dimension.
-        if (node.type !== "word") {
-          return;
-        }
-
-        if (!isInterpolated(node.value)) {
-          return;
-        }
-
-        const regex = new RegExp(
-          // eslint-disable-next-line regexp/prefer-character-class
-          `#\\{[$a-z_0-9 +\\-]*\\}(${units.join("|")});?`
-        );
-        const matchUnit = decl.value.match(regex);
-
-        if (!matchUnit) {
-          return;
-        }
-
-        const unit = matchUnit[1];
-
+    function check(node, value, offset) {
+      for (const { start, end, unit } of findViolations(value)) {
         utils.report({
           ruleName,
           result,
           message: messages.rejected(unit),
-          word: matchUnit[0],
-          node: decl
+          node,
+          index: offset + start,
+          endIndex: offset + end
         });
-      });
+      }
+    }
+
+    root.walkDecls(decl => {
+      // Interpolation is required in custom properties
+      if (decl.prop.startsWith("--")) {
+        return;
+      }
+
+      check(decl, decl.value, declarationValueIndex(decl));
+    });
+
+    root.walkAtRules(atRule => {
+      if (!SASSSCRIPT_AT_RULES.has(atRule.name.toLowerCase())) {
+        return;
+      }
+
+      check(atRule, atRule.params, atRuleParamIndex(atRule));
     });
   };
 }
@@ -125,26 +279,5 @@ function rule(primary) {
 rule.ruleName = ruleName;
 rule.messages = messages;
 rule.meta = meta;
-
-function isInterpolated(value) {
-  let boolean = false;
-
-  // ValueParser breaks up interpolation with math into multiple, fragmented
-  // segments (#{$value, +, 2}px). The easiest way to detect this is to look for a fragmented
-  // interpolated section.
-  if (value.match(/^#\{\$[a-z]*$/)) {
-    return true;
-  }
-
-  units.forEach(unit => {
-    const regex = new RegExp(`^#{[$a-z_0-9 +-]*}${unit};?$`);
-
-    if (value.match(regex)) {
-      boolean = true;
-    }
-  });
-
-  return boolean;
-}
 
 export default rule;
