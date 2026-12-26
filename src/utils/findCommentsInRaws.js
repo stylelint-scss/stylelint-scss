@@ -20,6 +20,19 @@
 /** @typedef {Pick<RawComment, "type" | "inlineAfter"> & { start: number }} PendingComment */
 
 /**
+ * @param {string} string
+ * @param {number} index
+ * @returns {boolean} whether a newline and only whitespace precede `index`
+ */
+function isFirstOnLine(string, index) {
+  for (let i = index - 1; i >= 0 && /\s/.test(string[i]); i--) {
+    if (string[i] === "\n") return true;
+  }
+
+  return false;
+}
+
+/**
  * Finds comments, both CSS comments and double slash ones, in a CSS string
  * This helper exists because PostCSS drops some inline comments (those
  * between selectors, property values, etc.)
@@ -90,9 +103,10 @@ export default function findCommentsInRaws(rawString) {
           break;
         }
 
+        // Only `url` matters, so 5 characters are enough: ` -url`
         const functionNameRegSearch =
           /(?:^|[\n\r]|\s-|[:\s,.(){}*+/%])([\w-]*)$/.exec(
-            rawString.substring(0, i)
+            rawString.substring(i - 5, i)
           );
 
         // A `\S(` can be in, say, `@media(`
@@ -139,8 +153,7 @@ export default function findCommentsInRaws(rawString) {
             type: "css",
             start: i + offset,
             // If i is 0 then the file/the line starts with this comment
-            inlineAfter:
-              i > 0 && rawString.substring(0, i).search(/\n\s*$/) === -1
+            inlineAfter: i > 0 && !isFirstOnLine(rawString, i)
           };
           commentStart = i;
           // Skip the next iteration as the * is already checked
@@ -159,8 +172,7 @@ export default function findCommentsInRaws(rawString) {
             type: "double-slash",
             start: i + offset,
             // If i is 0 then the file/the line starts with this comment
-            inlineAfter:
-              i > 0 && rawString.substring(0, i).search(/\n\s*$/) === -1
+            inlineAfter: i > 0 && !isFirstOnLine(rawString, i)
           };
           commentStart = i;
           // Skip the next iteration as the second slash in // is already checked
