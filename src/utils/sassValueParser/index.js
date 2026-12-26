@@ -81,7 +81,11 @@ export default function findOperators({
         isCalculationEnabled: true
       });
       lastModeIndex++;
-    } else if (character === "}") {
+    } else if (
+      character === "}" &&
+    lastMode &&
+    lastMode.mode === "interpolation"
+    ) {
       modesEntered.pop();
       lastModeIndex--;
     }

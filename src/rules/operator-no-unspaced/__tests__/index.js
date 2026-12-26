@@ -3167,6 +3167,50 @@ a {
   ]
 });
 
+// Braces inside strings do not close interpolation (issue #1424)
+testRule({
+  ruleName,
+  config: [true],
+  customSyntax: "postcss-scss",
+  skipBasicChecks: true,
+
+  accept: [
+    {
+      code: 'a { content: "}<"; }',
+      description: "Brace and angle bracket inside a double-quoted string."
+    },
+    {
+      code: "a { content: '}<'; }",
+      description: "Brace and angle bracket inside a single-quoted string."
+    },
+    {
+      code: 'a { content: "<style>.a{fill:#fff}</style>"; }',
+      description: "Inline SVG style block inside a string."
+    },
+    {
+      code: 'a { content: "#{$x} <"; }',
+      description: "Angle bracket after interpolation inside a string."
+    }
+  ],
+
+  reject: [
+    {
+      code: 'a { width: f("}") 1 +$x; }',
+      description: "Unspaced operator after a string containing a brace.",
+      message: messages.expectedAfter("+"),
+      line: 1,
+      column: 21
+    },
+    {
+      code: 'a { width: #{$x +$y}; }',
+      description: "Unspaced operator inside interpolation.",
+      message: messages.expectedAfter("+"),
+      line: 1,
+      column: 17
+    }
+  ]
+});
+
 describe("calculationOperatorSpaceChecker", () => {
   it("skips declarations without a value", () => {
     const root = postcss.parse("a { width: 1 +1; }");
