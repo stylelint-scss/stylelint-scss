@@ -1,8 +1,12 @@
+import atRuleParamIndex from "../../utils/atRuleParamIndex.js";
 import declarationValueIndex from "../../utils/declarationValueIndex.js";
+import getAtRuleParams from "../../utils/getAtRuleParams.js";
+import getLocalFunctionMatcher from "../../utils/getLocalFunctionMatcher.js";
 import namespace from "../../utils/namespace.js";
 import ruleUrl from "../../utils/ruleUrl.js";
 import stylelint from "stylelint";
 import valueParser from "postcss-value-parser";
+import walkValueWithInterpolation from "../../utils/walkValueWithInterpolation.js";
 
 const { utils } = stylelint;
 
@@ -75,6 +79,33 @@ function rule(primary) {
             });
           });
         }
+      });
+    });
+
+    const isLocalFunction = getLocalFunctionMatcher(root);
+
+    root.walkAtRules("return", atRule => {
+      const paramsIndex = atRuleParamIndex(atRule);
+
+      // postcss-scss turns `//` comments into `/* */` in the raw params, but
+      // keeps the original text, which matches the source positions, in `scss`.
+      const params = atRule.raws.params?.scss ?? getAtRuleParams(atRule);
+
+      walkValueWithInterpolation(params, (node, offset) => {
+        if (!isColorFunction(node) || isLocalFunction(node.value)) {
+          return;
+        }
+
+        const index = paramsIndex + offset + node.sourceIndex;
+
+        utils.report({
+          message: messages.expected,
+          node: atRule,
+          index,
+          endIndex: index + node.value.length,
+          result,
+          ruleName
+        });
       });
     });
   };
