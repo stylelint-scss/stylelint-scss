@@ -1,3 +1,24 @@
+# 7.6.0
+
+- Added: `selector-no-invalid` rule (#1398).
+- Added: `function-no-missing-interpolation-in-custom-property` rule (#1414).
+- Added: `at-mixin-named-arguments` add `ignoreMixins` secondary option (#1422).
+- Fixed: `at-if-no-null` fix `@else if`, unspaced operators and null-prefixed identifiers (#1387).
+- Fixed: `comment-no-loud` false negatives for comments at the end of a line (#1389).
+- Fixed: `function-no-unknown` ignore functions defined with `@function` in the same file (#1392).
+- Fixed: `selector-no-redundant-nesting-selector` false positive when another ampersand is in a pseudo-class (#1393).
+- Fixed: `operator-no-unspaced` fix skipping slashes in grid properties (#1413).
+- Fixed: `selector-class-pattern` not passing arguments to custom messages (#1410).
+- Fixed: `operator-no-unspaced` false positives and negatives when a string contains a brace (#1425).
+- Fixed: `dollar-variable-no-missing-interpolation` false positive for interpolated namespaced variables (#1404).
+- Fixed: `declaration-property-value-no-unknown` fix various gaps in the rule (#1412).
+- Fixed: `dimension-no-non-numeric-values`detect any interpolated expression followed by a unit (#1419).
+- Fixed: `function-color-channel` report missing functions in `@return` (#1423).
+- Fixed: `function-color-relative` report missing functions in `@return` (#1423).
+- Fixed: `declaration-property-value-no-unknown` false positives for Sass color functions (#1432).
+
+**Full Changelog**: https://github.com/stylelint-scss/stylelint-scss/compare/v7.5.0...v7.6.0
+
 # 7.5.0
 
 - Added: `stylelint@^18.0.0` to peer dependency (#1386).
