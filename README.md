@@ -53,7 +53,7 @@ Please also see the [example configs](./docs/examples/) for special cases.
 
 ### `@`-each
 
-- [`at-each-key-value-single-line`](./src/rules/at-each-key-value-single-line/README.md): This is a rule that checks for situations where users have done a loop using map-keys or map.keys and grabbed the value for that key inside of the loop.
+- [`at-each-key-value-single-line`](./src/rules/at-each-key-value-single-line/README.md): Disallow looping over the keys of a map to get each value inside the loop, instead of using `@each $key, $value in $map`.
 
 ### `@`-else
 
@@ -91,6 +91,10 @@ Please also see the [example configs](./docs/examples/) for special cases.
 - [`at-mixin-parentheses-space-before`](./src/rules/at-mixin-parentheses-space-before/README.md): Require or disallow a space before `@mixin` parentheses (Autofixable).
 - [`at-mixin-pattern`](./src/rules/at-mixin-pattern/README.md): Specify a pattern for Sass/SCSS-like mixin names.
 
+### `@`-root
+
+- [`at-root-no-redundant`](./src/rules/at-root-no-redundant/README.md): Disallow redundant `@at-root` rule (Autofixable).
+
 ### `@`-rule
 
 - [`at-rule-conditional-no-parentheses`](./src/rules/at-rule-conditional-no-parentheses/README.md): Disallow parentheses in conditional @ rules (if, elsif, while) (Autofixable).
@@ -99,7 +103,7 @@ Please also see the [example configs](./docs/examples/) for special cases.
 ### `@`-use
 
 - [`at-use-no-unnamespaced`](./src/rules/at-use-no-unnamespaced/README.md): Disallow `@use` without a namespace (i.e. `@use "..." as *`).
-- [`at-use-no-redundant-alias`](./src/rules/at-use-no-redundant-alias/README.md): Disallow redundant namespace aliases (i.e. `@use "foo" as foo`).
+- [`at-use-no-redundant-alias`](./src/rules/at-use-no-redundant-alias/README.md): Disallow redundant namespace aliases (i.e. `@use "foo" as foo`) (Autofixable).
 
 ### `$`-variable
 
@@ -126,7 +130,7 @@ Please also see the [example configs](./docs/examples/) for special cases.
 
 ### Block
 
-- [`block-no-redundant-nesting`](./src/rules/block-no-redundant-nesting/README.md): Disallow nesting a single block if it could be merged with its parent block.
+- [`block-no-redundant-nesting`](./src/rules/block-no-redundant-nesting/README.md): Disallow nesting a single block if it could be merged with its parent block (Autofixable).
 
 ### Comment
 
@@ -187,7 +191,7 @@ Please also see the [example configs](./docs/examples/) for special cases.
 ### Load
 
 - [`load-no-partial-leading-underscore`](./src/rules/load-no-partial-leading-underscore/README.md): Disallow leading underscore in partial names in `@import`, `@use`, `@forward`, and [`meta.load-css`](https://sass-lang.com/documentation/modules/meta/#load-css) `$url` parameter.
-- [`load-partial-extension`](./src/rules/load-partial-extension/README.md): Require or disallow extension in `@import`, `@use`, `@forward`, and [`meta.load-css`] commands (Autofixable).
+- [`load-partial-extension`](./src/rules/load-partial-extension/README.md): Require or disallow extension in `@import`, `@use`, `@forward`, and [`meta.load-css`](https://sass-lang.com/documentation/modules/meta/#load-css) commands (Autofixable).
 
 ### General / Sheet
 

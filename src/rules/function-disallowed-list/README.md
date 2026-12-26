@@ -1,6 +1,6 @@
 # function-disallowed-list
 
-Specify a list of disallowed functions.
+Specify a list of disallowed functions. Should be used **instead of** Stylelint's [function-disallowed-list](https://stylelint.io/user-guide/rules/function-disallowed-list).
 
 <!-- prettier-ignore -->
 ```css

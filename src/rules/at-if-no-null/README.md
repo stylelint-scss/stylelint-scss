@@ -1,5 +1,7 @@
 # at-if-no-null
 
+Disallow `null` in `@if` statements.
+
 Check for equality to null is unnecessarily explicit since `null` is falsey in Sass.
 
 ```scss

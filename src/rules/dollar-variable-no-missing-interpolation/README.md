@@ -1,5 +1,7 @@
 # dollar-variable-no-missing-interpolation
 
+Disallow Sass variables that are used without interpolation with CSS features that require interpolation.
+
 This rule flags four situations in which Sass variables require interpolation: 
 
 1. String-valued variables with custom identifier properties,

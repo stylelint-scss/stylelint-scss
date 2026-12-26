@@ -1,6 +1,8 @@
 # function-color-relative
 
-Encourage the use of the [scale-color](https://sass-lang.com/documentation/modules/color#scale-color) over:
+Encourage the use of the [scale-color](https://sass-lang.com/documentation/modules/color#scale-color) function over regular color functions.
+
+This rule reports the following functions:
 
 * [darken](https://sass-lang.com/documentation/modules/color#darken)
 * [desaturate](https://sass-lang.com/documentation/modules/color#desaturate)
