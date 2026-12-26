@@ -32,6 +32,26 @@ testRule({
       `,
       description:
         "ignores a color function inside the filter property when multiple values are used"
+    },
+    {
+      code: `
+        @use 'sass:color';
+        @function lighter($color) {
+          @return "#{color.scale($color, $lightness: 20%)}";
+        }
+      `,
+      description: "accepts the color.scale function in @return"
+    },
+    {
+      code: `
+        @function darken($color, $amount) {
+          @return color.scale($color, $lightness: -$amount);
+        }
+        @function shadow($color) {
+          @return darken($color, 20%);
+        }
+      `,
+      description: "ignores a function defined with @function in the file"
     }
   ],
 
@@ -195,6 +215,33 @@ testRule({
       column: 39,
       endLine: 3,
       endColumn: 47
+    },
+    {
+      code: `
+        @function lighter($color) {
+          @return lighten($color, 20%);
+        }
+      `,
+      description: "does not accept the lighten function in @return",
+      message: messages.expected,
+      line: 3,
+      column: 19,
+      endLine: 3,
+      endColumn: 26
+    },
+    {
+      code: `
+        @function shadow($color) {
+          @return "0 0 5px #{darken($color, 20%)}";
+        }
+      `,
+      description:
+        "does not accept the darken function in interpolation in @return",
+      message: messages.expected,
+      line: 3,
+      column: 30,
+      endLine: 3,
+      endColumn: 36
     }
   ]
 });
