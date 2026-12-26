@@ -1,7 +1,9 @@
 {
+  "$schema": "https://json.schemastore.org/prettierrc",
   "arrowParens": "avoid",
   "semi": true,
   "singleQuote": false,
   "tabWidth": 2,
-  "trailingComma": "none"
+  "trailingComma": "none",
+  "useTabs": false
 }

@@ -83,8 +83,8 @@ export default function findOperators({
       lastModeIndex++;
     } else if (
       character === "}" &&
-    lastMode &&
-    lastMode.mode === "interpolation"
+      lastMode &&
+      lastMode.mode === "interpolation"
     ) {
       modesEntered.pop();
       lastModeIndex--;
