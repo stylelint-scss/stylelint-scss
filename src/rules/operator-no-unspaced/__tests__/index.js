@@ -3202,7 +3202,7 @@ testRule({
       column: 21
     },
     {
-      code: 'a { width: #{$x +$y}; }',
+      code: "a { width: #{$x +$y}; }",
       description: "Unspaced operator inside interpolation.",
       message: messages.expectedAfter("+"),
       line: 1,
