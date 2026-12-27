@@ -1,10 +1,16 @@
 # dollar-variable-colon-space-before
 
-Require a single space or disallow whitespace before the colon in `$`-variable declarations.
+Require a single space or disallow whitespace before the colon in `$`-variable declarations and named arguments in `@include` calls.
 
 ```scss
 $variable: 10px;
 /**      ↑
+ * The space before this colon */
+```
+
+```scss
+@include foo($variable : 10px);
+/**                ↑
  * The space before this colon */
 ```
 
