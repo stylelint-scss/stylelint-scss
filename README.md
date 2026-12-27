@@ -249,8 +249,8 @@ Thanks goes to these wonderful people:
 <th align="center"><a href="https://github.com/Eugeno"><img alt="Eugeno" src="https://avatars.githubusercontent.com/u/23382920?v=4&s=80" width="80"></a></th>
 <th align="center"><a href="https://github.com/jeddy3"><img alt="jeddy3" src="https://avatars.githubusercontent.com/u/808227?v=4&s=80" width="80"></a></th>
 <th align="center"><a href="https://github.com/joseph118"><img alt="joseph118" src="https://avatars.githubusercontent.com/u/6863655?v=4&s=80" width="80"></a></th>
-<th align="center"><a href="https://github.com/jhae-de"><img alt="jhae-de" src="https://avatars.githubusercontent.com/u/28291021?v=4&s=80" width="80"></a></th>
 <th align="center"><a href="https://github.com/marcalexiei"><img alt="marcalexiei" src="https://avatars.githubusercontent.com/u/24919330?v=4&s=80" width="80"></a></th>
+<th align="center"><a href="https://github.com/jhae-de"><img alt="jhae-de" src="https://avatars.githubusercontent.com/u/28291021?v=4&s=80" width="80"></a></th>
 <th align="center"><a href="https://github.com/stof"><img alt="stof" src="https://avatars.githubusercontent.com/u/439401?v=4&s=80" width="80"></a></th>
 </tr>
 </thead>
@@ -258,8 +258,8 @@ Thanks goes to these wonderful people:
 <td align="center"><a href="https://github.com/Eugeno">Eugeno</a></td>
 <td align="center"><a href="https://github.com/jeddy3">jeddy3</a></td>
 <td align="center"><a href="https://github.com/joseph118">joseph118</a></td>
-<td align="center"><a href="https://github.com/jhae-de">jhae-de</a></td>
 <td align="center"><a href="https://github.com/marcalexiei">marcalexiei</a></td>
+<td align="center"><a href="https://github.com/jhae-de">jhae-de</a></td>
 <td align="center"><a href="https://github.com/stof">stof</a></td>
 </tr>
 </tbody></table>
