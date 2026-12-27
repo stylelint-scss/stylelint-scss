@@ -1,6 +1,6 @@
 # selector-class-pattern
 
-Specify a pattern for class selectors.
+Specify a pattern for class selectors. Should be used instead of Stylelint's [selector-class-pattern](https://stylelint.io/user-guide/rules/selector-class-pattern).
 
 <!-- prettier-ignore -->
 ```scss

@@ -1,6 +1,6 @@
 # no-unused-private-members
 
-Disallow unused private members.
+Disallow unused private members such as functions, mixins, variables or placeholder selectors.
 
 <!-- prettier-ignore -->
 ```scss

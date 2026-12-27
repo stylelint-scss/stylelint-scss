@@ -1,6 +1,6 @@
 # declaration-nested-properties-no-divided-groups
 
-Disallow nested properties of the same "namespace" be divided into multiple groups.
+Disallow nested properties of the same "namespace" to be divided into multiple groups.
 
 ```scss
 /* Such groups: */

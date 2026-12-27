@@ -1,6 +1,8 @@
 # at-each-key-value-single-line
 
-This is a rule that checks for situations where users have:
+Disallow looping over the keys of a map to get each value inside the loop, instead of using `@each $key, $value in $map`.
+
+This rule checks for situations where users have:
 
 - Done a loop using map-keys
 - Grabbed the value for that key inside of the loop.

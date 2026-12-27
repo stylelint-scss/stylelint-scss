@@ -1,5 +1,7 @@
 # dimension-no-non-numeric-values
 
+Disallow non-numeric values when interpolating a value with a unit.
+
 Interpolating a value with a unit (e.g. `#{$value}px`) results in a
 _string_ value, not as numeric value. This value then cannot be used in
 numerical operations.  It is better to use arithmetic to apply a unit to a
