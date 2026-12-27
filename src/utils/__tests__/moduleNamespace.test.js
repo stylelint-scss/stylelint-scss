@@ -209,6 +209,17 @@ describe("moduleNamespace", () => {
       "ns"
     );
   });
+
+  it("should return an empty string on default namespace when the path ends with a slash", t => {
+    t.assert.strictEqual(getModuleNamespace("@use '../a/';", "../a/"), "");
+  });
+
+  it("should return 'ns' on custom namespace when the path ends with a slash", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use '../a/' as ns;", "../a/"),
+      "ns"
+    );
+  });
 });
 
 function getModuleNamespace(css, module) {
