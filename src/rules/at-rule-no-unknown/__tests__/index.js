@@ -1,4 +1,7 @@
+import testRule from "../../../testUtils/testRule.js";
+
 import rule from "../index.js";
+import { stripIndent } from "common-tags";
 
 const { ruleName, messages } = rule;
 
@@ -105,7 +108,7 @@ testRule({
 
   reject: [
     {
-      code: dedent`
+      code: stripIndent`
         @funciton floo ($n) {}
       `,
       line: 1,
@@ -142,7 +145,6 @@ testRule({
       ignoreAtRules: ["unknown", "/^my-/i"]
     }
   ],
-  skipBasicChecks: true,
 
   accept: [
     {

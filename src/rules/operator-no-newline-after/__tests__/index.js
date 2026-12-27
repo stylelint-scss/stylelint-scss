@@ -1,3 +1,5 @@
+import testRule from "../../../testUtils/testRule.js";
+
 import rule from "../index.js";
 
 const { ruleName, messages } = rule;
@@ -11,7 +13,6 @@ testRule({
   ruleName,
   config: [true],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: [
     {
@@ -97,7 +98,6 @@ testRule({
   config: [true],
   syntax: "html",
   skip: true,
-  skipBasicChecks: true,
 
   accept: [
     {

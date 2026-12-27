@@ -1,3 +1,5 @@
+import testRule from "../../../testUtils/testRule.js";
+
 import rule from "../index.js";
 
 const { ruleName, messages } = rule;
@@ -165,19 +167,12 @@ const alwaysRejectCases = [
   }
 ];
 
-// Run test with basic checks
-testRule({
-  ruleName,
-  config: ["always"]
-});
-
 // Run tests for each syntax variant
 for (const { syntaxLabel, ...options } of syntaxVariants) {
   testRule({
     ruleName,
     config: ["always"],
     ...options,
-    skipBasicChecks: true,
     accept: withSyntaxLabel(syntaxLabel, alwaysAcceptCases)
   });
 
@@ -185,7 +180,6 @@ for (const { syntaxLabel, ...options } of syntaxVariants) {
     ruleName,
     config: ["always"],
     ...options,
-    skipBasicChecks: true,
     reject: withSyntaxLabel(syntaxLabel, alwaysRejectCases)
   });
 }
@@ -324,7 +318,6 @@ for (const { syntaxLabel, ...options } of syntaxVariants) {
     ruleName,
     config: ["always", { except: "only-of-namespace" }],
     ...options,
-    skipBasicChecks: true,
     accept: withSyntaxLabel(syntaxLabel, alwaysExceptAcceptCases)
   });
 
@@ -332,7 +325,6 @@ for (const { syntaxLabel, ...options } of syntaxVariants) {
     ruleName,
     config: ["always", { except: "only-of-namespace" }],
     ...options,
-    skipBasicChecks: true,
     reject: withSyntaxLabel(syntaxLabel, alwaysExceptRejectCases)
   });
 }
@@ -456,7 +448,6 @@ for (const { syntaxLabel, ...options } of syntaxVariants) {
     ruleName,
     config: ["never"],
     ...options,
-    skipBasicChecks: true,
     accept: withSyntaxLabel(syntaxLabel, neverAcceptCases)
   });
 
@@ -464,7 +455,6 @@ for (const { syntaxLabel, ...options } of syntaxVariants) {
     ruleName,
     config: ["never"],
     ...options,
-    skipBasicChecks: true,
     reject: withSyntaxLabel(syntaxLabel, neverRejectCases)
   });
 }

@@ -1,174 +1,213 @@
+import { describe, it } from "node:test";
+
 import moduleNamespace from "../moduleNamespace.js";
 import postcss from "postcss";
 
 describe("moduleNamespace", () => {
-  it("should return 'map' when module import was not found", () => {
-    expect(getModuleNamespace("@use 'sass:color';", "sass:map")).toBe("map");
-  });
-
-  it("should return 'map' on default namespace", () => {
-    expect(getModuleNamespace("@use 'sass:map';", "sass:map")).toBe("map");
-  });
-
-  it("should return 'map' on default namespace using 'with'", () => {
-    expect(getModuleNamespace("@use 'sass:map' with ();", "sass:map")).toBe(
+  it("should return 'map' when module import was not found", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use 'sass:color';", "sass:map"),
       "map"
     );
   });
 
-  it("should return 'map' on default namespace using 'with' (with multiple spaces)", () => {
-    expect(getModuleNamespace("@use  'sass:map'  with  ();", "sass:map")).toBe(
+  it("should return 'map' on default namespace", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use 'sass:map';", "sass:map"),
       "map"
     );
   });
 
-  it("should return null on no namespace", () => {
-    expect(getModuleNamespace("@use 'sass:map' as *;", "sass:map")).toBeNull();
+  it("should return 'map' on default namespace using 'with'", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use 'sass:map' with ();", "sass:map"),
+      "map"
+    );
   });
 
-  it("should return null on no namespace using 'with'", () => {
-    expect(
-      getModuleNamespace("@use 'sass:map' as * with ();", "sass:map")
-    ).toBeNull();
+  it("should return 'map' on default namespace using 'with' (with multiple spaces)", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use  'sass:map'  with  ();", "sass:map"),
+      "map"
+    );
   });
 
-  it("should return null on no namespace using 'with' (with multiple spaces)", () => {
-    expect(
-      getModuleNamespace("@use  'sass:map'  as  *  with  ();", "sass:map")
-    ).toBeNull();
+  it("should return null on no namespace", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use 'sass:map' as *;", "sass:map"),
+      null
+    );
   });
 
-  it("should return null on no namespace using 'with' (without spaces)", () => {
-    expect(
-      getModuleNamespace("@use 'sass:map'as*with ();", "sass:map")
-    ).toBeNull();
+  it("should return null on no namespace using 'with'", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use 'sass:map' as * with ();", "sass:map"),
+      null
+    );
   });
 
-  it("should return null on no namespace using 'with' (without spaces, with line breaks)", () => {
-    expect(
-      getModuleNamespace("@use\n'sass:map'\nas\n*\nwith\n();", "sass:map")
-    ).toBeNull();
+  it("should return null on no namespace using 'with' (with multiple spaces)", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use  'sass:map'  as  *  with  ();", "sass:map"),
+      null
+    );
   });
 
-  it("should return null on no namespace using 'with' (with multiple spaces, with line breaks)", () => {
-    expect(
+  it("should return null on no namespace using 'with' (without spaces)", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use 'sass:map'as*with ();", "sass:map"),
+      null
+    );
+  });
+
+  it("should return null on no namespace using 'with' (without spaces, with line breaks)", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use\n'sass:map'\nas\n*\nwith\n();", "sass:map"),
+      null
+    );
+  });
+
+  it("should return null on no namespace using 'with' (with multiple spaces, with line breaks)", t => {
+    t.assert.strictEqual(
       getModuleNamespace(
         "@use  \n  'sass:map'  \n  as  \n  *  \n  with  \n  ();",
         "sass:map"
-      )
-    ).toBeNull();
+      ),
+      null
+    );
   });
 
-  it("should return 'ns' on custom namespace", () => {
-    expect(getModuleNamespace("@use 'sass:map' as ns;", "sass:map")).toBe("ns");
+  it("should return 'ns' on custom namespace", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use 'sass:map' as ns;", "sass:map"),
+      "ns"
+    );
   });
 
-  it("should return 'ns' on custom namespace using 'with'", () => {
-    expect(
-      getModuleNamespace("@use 'sass:map' as ns with ();", "sass:map")
-    ).toBe("ns");
+  it("should return 'ns' on custom namespace using 'with'", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use 'sass:map' as ns with ();", "sass:map"),
+      "ns"
+    );
   });
 
-  it("should return 'ns' on custom namespace using 'with' (with multiple spaces)", () => {
-    expect(
-      getModuleNamespace("@use  'sass:map'  as  ns  with  ();", "sass:map")
-    ).toBe("ns");
+  it("should return 'ns' on custom namespace using 'with' (with multiple spaces)", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use  'sass:map'  as  ns  with  ();", "sass:map"),
+      "ns"
+    );
   });
 
-  it("should return 'ns' on custom namespace using 'with' (with multiple spaces, with line breaks)", () => {
-    expect(
+  it("should return 'ns' on custom namespace using 'with' (with multiple spaces, with line breaks)", t => {
+    t.assert.strictEqual(
       getModuleNamespace(
         "@use  \n \n  'sass:map'  \n \n  as  \n \n  ns  \n \n  with  \n \n  ();",
         "sass:map"
-      )
-    ).toBe("ns");
+      ),
+      "ns"
+    );
   });
 
-  it("should return 'custom-module' when module import is 'custom-module'", () => {
-    expect(getModuleNamespace("@use 'custom-module';", "custom-module")).toBe(
+  it("should return 'custom-module' when module import is 'custom-module'", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use 'custom-module';", "custom-module"),
       "custom-module"
     );
   });
 
-  it("should return 'custom-module' when module import is 'custom-module' using 'with'", () => {
-    expect(
-      getModuleNamespace("@use 'custom-module' with ();", "custom-module")
-    ).toBe("custom-module");
+  it("should return 'custom-module' when module import is 'custom-module' using 'with'", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use 'custom-module' with ();", "custom-module"),
+      "custom-module"
+    );
   });
 
-  it("should return 'custom-module' when module import is 'custom-module.scss'", () => {
-    expect(
-      getModuleNamespace("@use 'custom-module.scss';", "custom-module.scss")
-    ).toBe("custom-module");
+  it("should return 'custom-module' when module import is 'custom-module.scss'", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use 'custom-module.scss';", "custom-module.scss"),
+      "custom-module"
+    );
   });
 
-  it("should return 'custom-module' when module import is 'custom-module.scss' using 'with'", () => {
-    expect(
+  it("should return 'custom-module' when module import is 'custom-module.scss' using 'with'", t => {
+    t.assert.strictEqual(
       getModuleNamespace(
         "@use 'custom-module.scss' with ();",
         "custom-module.scss"
-      )
-    ).toBe("custom-module");
+      ),
+      "custom-module"
+    );
   });
 
-  it("should return 'custom-module' when module import is 'path/to/custom-module'", () => {
-    expect(
+  it("should return 'custom-module' when module import is 'path/to/custom-module'", t => {
+    t.assert.strictEqual(
       getModuleNamespace(
         "@use 'path/to/custom-module';",
         "path/to/custom-module"
-      )
-    ).toBe("custom-module");
+      ),
+      "custom-module"
+    );
   });
 
-  it("should return 'custom-module' when module import is 'path/to/custom-module' using with ()", () => {
-    expect(
+  it("should return 'custom-module' when module import is 'path/to/custom-module' using with ()", t => {
+    t.assert.strictEqual(
       getModuleNamespace(
         "@use 'path/to/custom-module' with ();",
         "path/to/custom-module"
-      )
-    ).toBe("custom-module");
+      ),
+      "custom-module"
+    );
   });
 
-  it("should return 'custom-module' when module import is 'path/to/custom-module.scss'", () => {
-    expect(
+  it("should return 'custom-module' when module import is 'path/to/custom-module.scss'", t => {
+    t.assert.strictEqual(
       getModuleNamespace(
         "@use 'path/to/custom-module.scss';",
         "path/to/custom-module.scss"
-      )
-    ).toBe("custom-module");
+      ),
+      "custom-module"
+    );
   });
 
-  it("should return 'custom-module' when module import is 'path/to/custom-module.scss' using 'with'", () => {
-    expect(
+  it("should return 'custom-module' when module import is 'path/to/custom-module.scss' using 'with'", t => {
+    t.assert.strictEqual(
       getModuleNamespace(
         "@use 'path/to/custom-module.scss' with ();",
         "path/to/custom-module.scss"
-      )
-    ).toBe("custom-module");
+      ),
+      "custom-module"
+    );
   });
 
-  it("should return `null` on no namespace when module import is 'custom-module'", () => {
-    expect(
-      getModuleNamespace("@use 'custom-module' as *;", "custom-module")
-    ).toBeNull();
+  it("should return `null` on no namespace when module import is 'custom-module'", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use 'custom-module' as *;", "custom-module"),
+      null
+    );
   });
 
-  it("should return `null` on no namespace when module import is 'custom-module' using 'with'", () => {
-    expect(
-      getModuleNamespace("@use 'custom-module' as * with ();", "custom-module")
-    ).toBeNull();
+  it("should return `null` on no namespace when module import is 'custom-module' using 'with'", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use 'custom-module' as * with ();", "custom-module"),
+      null
+    );
   });
 
-  it("should return 'ns' on custom namespace when module import is 'custom-module'", () => {
-    expect(
-      getModuleNamespace("@use 'custom-module' as ns;", "custom-module")
-    ).toBe("ns");
+  it("should return 'ns' on custom namespace when module import is 'custom-module'", t => {
+    t.assert.strictEqual(
+      getModuleNamespace("@use 'custom-module' as ns;", "custom-module"),
+      "ns"
+    );
   });
 
-  it("should return 'ns' on custom namespace when module import is 'custom-module' using 'with'", () => {
-    expect(
-      getModuleNamespace("@use 'custom-module' as ns with ();", "custom-module")
-    ).toBe("ns");
+  it("should return 'ns' on custom namespace when module import is 'custom-module' using 'with'", t => {
+    t.assert.strictEqual(
+      getModuleNamespace(
+        "@use 'custom-module' as ns with ();",
+        "custom-module"
+      ),
+      "ns"
+    );
   });
 });
 

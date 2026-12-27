@@ -1,3 +1,7 @@
+import { test } from "node:test";
+
+import testRule from "../../../testUtils/testRule.js";
+
 import rule from "../index.js";
 
 const { ruleName, messages } = rule;
@@ -108,8 +112,9 @@ testRule({
   ]
 });
 
-test("messages", () => {
-  expect(messages.rejected).toBe(
+test("messages", t => {
+  t.assert.strictEqual(
+    messages.rejected,
     "Unexpected empty comment (scss/comment-no-empty)"
   );
 });

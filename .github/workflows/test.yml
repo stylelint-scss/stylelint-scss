@@ -40,12 +40,12 @@ jobs:
       - name: Install npm dependencies
         run: npm run ci
 
-      - name: Run Jest tests
-        run: npm run jest
+      - name: Run tests
+        run: npm test
         if: "!(startsWith(matrix.os, 'ubuntu') && matrix.node == env.NODE_COV)"
 
-      - name: Run Jest tests with coverage
-        run: npm run jest -- --coverage
+      - name: Run tests with coverage
+        run: npm run test-coverage
         if: startsWith(matrix.os, 'ubuntu') && matrix.node == env.NODE_COV
 
       - name: Run Coveralls
@@ -89,5 +89,5 @@ jobs:
       - name: Install stylelint ${{ matrix.stylelint }}
         run: npm install --no-save --ignore-scripts stylelint@${{ matrix.stylelint }}
 
-      - name: Run Jest tests
-        run: npm run jest
+      - name: Run tests
+        run: npm test

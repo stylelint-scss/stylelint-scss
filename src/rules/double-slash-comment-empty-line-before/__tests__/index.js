@@ -1,3 +1,5 @@
+import testRule from "../../../testUtils/testRule.js";
+
 import rule from "../index.js";
 
 const { ruleName, messages } = rule;
@@ -102,7 +104,6 @@ testRule({
   ruleName,
   config: ["always"],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
   fix: true,
 
   accept: alwaysGeneralTests.accept.concat([
@@ -139,7 +140,6 @@ testRule({
   ruleName,
   config: ["always", { except: ["first-nested"] }],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
   fix: true,
 
   accept: alwaysGeneralTests.accept.concat([
@@ -179,7 +179,6 @@ testRule({
   ruleName,
   config: ["always", { except: ["inside-block"] }],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
   fix: true,
 
   accept: [
@@ -240,7 +239,6 @@ testRule({
   ruleName,
   config: ["always", { ignore: ["stylelint-commands"] }],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
 
   accept: alwaysGeneralTests.accept.concat([
     {
@@ -261,7 +259,6 @@ testRule({
   ruleName,
   config: ["always", { ignore: ["between-comments"] }],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
   fix: true,
 
   accept: [
@@ -338,7 +335,6 @@ testRule({
   ruleName,
   config: ["always", { ignore: ["inside-block"] }],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
   fix: true,
 
   accept: [
@@ -395,7 +391,6 @@ testRule({
   ruleName,
   config: ["never"],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
   fix: true,
 
   accept: [
@@ -560,7 +555,6 @@ testRule({
   ruleName,
   config: ["never", { except: ["inside-block"] }],
   customSyntax: "postcss-scss",
-  skipBasicChecks: true,
   fix: true,
 
   accept: [

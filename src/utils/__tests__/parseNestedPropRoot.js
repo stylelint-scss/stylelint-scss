@@ -1,15 +1,15 @@
+import { test } from "node:test";
+
 import parseNestedPropRoot from "../parseNestedPropRoot.js";
 
 // --------------------------------------------------------------------------
 // nested property roots
 // --------------------------------------------------------------------------
 
-test("`background:`", () => {
-  expect.assertions(1);
-
+test("`background:`", t => {
   const result = parseNestedPropRoot("background:");
 
-  expect(result).toEqual({
+  t.assert.deepStrictEqual(result, {
     propName: {
       value: "background",
       after: ""
@@ -17,12 +17,10 @@ test("`background:`", () => {
   });
 });
 
-test("`background: red`", () => {
-  expect.assertions(1);
-
+test("`background: red`", t => {
   const result = parseNestedPropRoot("background: red");
 
-  expect(result).toEqual({
+  t.assert.deepStrictEqual(result, {
     propName: {
       value: "background",
       after: ""
@@ -35,12 +33,10 @@ test("`background: red`", () => {
   });
 });
 
-test("`margin:10px`", () => {
-  expect.assertions(1);
-
+test("`margin:10px`", t => {
   const result = parseNestedPropRoot("margin:10px");
 
-  expect(result).toEqual({
+  t.assert.deepStrictEqual(result, {
     propName: {
       value: "margin",
       after: ""
@@ -53,12 +49,10 @@ test("`margin:10px`", () => {
   });
 });
 
-test("`margin:$var`", () => {
-  expect.assertions(1);
-
+test("`margin:$var`", t => {
   const result = parseNestedPropRoot("margin:$var");
 
-  expect(result).toEqual({
+  t.assert.deepStrictEqual(result, {
     propName: {
       value: "margin",
       after: ""
@@ -71,12 +65,10 @@ test("`margin:$var`", () => {
   });
 });
 
-test("`input: -moz-focusring ` -- yes, this IS parsed as 'prop: value' by Sass!", () => {
-  expect.assertions(1);
-
+test("`input: -moz-focusring ` -- yes, this IS parsed as 'prop: value' by Sass!", t => {
   const result = parseNestedPropRoot("input: -moz-focusring");
 
-  expect(result).toEqual({
+  t.assert.deepStrictEqual(result, {
     propName: {
       value: "input",
       after: ""
@@ -89,12 +81,10 @@ test("`input: -moz-focusring ` -- yes, this IS parsed as 'prop: value' by Sass!"
   });
 });
 
-test("`background  :  red`", () => {
-  expect.assertions(1);
-
+test("`background  :  red`", t => {
   const result = parseNestedPropRoot("background  :  red");
 
-  expect(result).toEqual({
+  t.assert.deepStrictEqual(result, {
     propName: {
       value: "background",
       after: "  "
@@ -107,12 +97,10 @@ test("`background  :  red`", () => {
   });
 });
 
-test("Edge case: function with param `#{fn($a:1)}:`.", () => {
-  expect.assertions(1);
-
+test("Edge case: function with param `#{fn($a:1)}:`.", t => {
   const result = parseNestedPropRoot("#{fn($a:1)}:");
 
-  expect(result).toEqual({
+  t.assert.deepStrictEqual(result, {
     propName: {
       value: "#{fn($a:1)}",
       after: ""
@@ -120,12 +108,10 @@ test("Edge case: function with param `#{fn($a:1)}:`.", () => {
   });
 });
 
-test("Edge case: function with param `#{fn($a: 1)}:`.", () => {
-  expect.assertions(1);
-
+test("Edge case: function with param `#{fn($a: 1)}:`.", t => {
   const result = parseNestedPropRoot("#{fn($a: 1)}:");
 
-  expect(result).toEqual({
+  t.assert.deepStrictEqual(result, {
     propName: {
       value: "#{fn($a: 1)}",
       after: ""
@@ -133,12 +119,10 @@ test("Edge case: function with param `#{fn($a: 1)}:`.", () => {
   });
 });
 
-test('`input:"prop: value"` (value is a double-quoted string).', () => {
-  expect.assertions(1);
-
+test('`input:"prop: value"` (value is a double-quoted string).', t => {
   const result = parseNestedPropRoot('input:"prop: value"');
 
-  expect(result).toEqual({
+  t.assert.deepStrictEqual(result, {
     propName: {
       value: "input",
       after: ""
@@ -151,12 +135,10 @@ test('`input:"prop: value"` (value is a double-quoted string).', () => {
   });
 });
 
-test("``input:'prop: value'`` (value is a single-quoted string).", () => {
-  expect.assertions(1);
-
+test("``input:'prop: value'`` (value is a single-quoted string).", t => {
   const result = parseNestedPropRoot("input:'prop: value'");
 
-  expect(result).toEqual({
+  t.assert.deepStrictEqual(result, {
     propName: {
       value: "input",
       after: ""
@@ -169,12 +151,10 @@ test("``input:'prop: value'`` (value is a single-quoted string).", () => {
   });
 });
 
-test('`input: "it\'s a value"` (double-quoted string containing a single quote).', () => {
-  expect.assertions(1);
-
+test('`input: "it\'s a value"` (double-quoted string containing a single quote).', t => {
   const result = parseNestedPropRoot('input: "it\'s a value"');
 
-  expect(result).toEqual({
+  t.assert.deepStrictEqual(result, {
     propName: {
       value: "input",
       after: ""
@@ -187,12 +167,10 @@ test('`input: "it\'s a value"` (double-quoted string containing a single quote).
   });
 });
 
-test("``input: 'prop: \"value\"'`` (single-quoted string containing a double quote).", () => {
-  expect.assertions(1);
-
+test("``input: 'prop: \"value\"'`` (single-quoted string containing a double quote).", t => {
   const result = parseNestedPropRoot("input: 'prop: \"value\"'");
 
-  expect(result).toEqual({
+  t.assert.deepStrictEqual(result, {
     propName: {
       value: "input",
       after: ""
@@ -205,12 +183,10 @@ test("``input: 'prop: \"value\"'`` (single-quoted string containing a double quo
   });
 });
 
-test('`#{fn("prop: \\"value\\"")}:` (interpolation containing a string with an escaped double quote).', () => {
-  expect.assertions(1);
-
+test('`#{fn("prop: \\"value\\"")}:` (interpolation containing a string with an escaped double quote).', t => {
   const result = parseNestedPropRoot('#{fn("prop: \\"value\\"")}:');
 
-  expect(result).toEqual({
+  t.assert.deepStrictEqual(result, {
     propName: {
       value: '#{fn("prop: \\"value\\"")}',
       after: ""
@@ -218,12 +194,10 @@ test('`#{fn("prop: \\"value\\"")}:` (interpolation containing a string with an e
   });
 });
 
-test("``#{fn('prop: \\'value\\'')}:`` (interpolation containing a string with an escaped single quote).", () => {
-  expect.assertions(1);
-
+test("``#{fn('prop: \\'value\\'')}:`` (interpolation containing a string with an escaped single quote).", t => {
   const result = parseNestedPropRoot("#{fn('prop: \\'value\\'')}:");
 
-  expect(result).toEqual({
+  t.assert.deepStrictEqual(result, {
     propName: {
       value: "#{fn('prop: \\'value\\'')}",
       after: ""
@@ -235,70 +209,54 @@ test("``#{fn('prop: \\'value\\'')}:`` (interpolation containing a string with an
 // selectors
 // --------------------------------------------------------------------------
 
-test("`background:red` (compiles to a selector by Sass)", () => {
-  expect.assertions(1);
-
+test("`background:red` (compiles to a selector by Sass)", t => {
   const result = parseNestedPropRoot("background:red");
 
-  expect(result).toBeNull();
+  t.assert.strictEqual(result, null);
 });
 
-test("`background :red` (compiles to a selector by Sass)", () => {
-  expect.assertions(1);
-
+test("`background :red` (compiles to a selector by Sass)", t => {
   const result = parseNestedPropRoot("background :red");
 
-  expect(result).toBeNull();
+  t.assert.strictEqual(result, null);
 });
 
-test("`&:a1px` (trying to invoke false positive for a number as a value)", () => {
-  expect.assertions(1);
-
+test("`&:a1px` (trying to invoke false positive for a number as a value)", t => {
   const result = parseNestedPropRoot("&:a1px");
 
-  expect(result).toBeNull();
+  t.assert.strictEqual(result, null);
 });
 
-test("`input:-moz-focusring `", () => {
-  expect.assertions(1);
-
+test("`input:-moz-focusring `", t => {
   const result = parseNestedPropRoot("input:-moz-focusring");
 
-  expect(result).toBeNull();
+  t.assert.strictEqual(result, null);
 });
 
-test("`&:not(.other-class) `", () => {
-  expect.assertions(1);
-
+test("`&:not(.other-class) `", t => {
   const result = parseNestedPropRoot("&:not(.other-class)");
 
-  expect(result).toBeNull();
+  t.assert.strictEqual(result, null);
 });
 
-test("`&:pseudo`", () => {
-  expect.assertions(1);
-
+test("`&:pseudo`", t => {
   const result = parseNestedPropRoot("&:pseudo");
 
-  expect(result).toBeNull();
+  t.assert.strictEqual(result, null);
 });
 
 // --------------------------------------------------------------------------
 // quoted strings
 // --------------------------------------------------------------------------
 
-test('`"input: prop"` (a "-string)', () => {
-  expect.assertions(1);
-
+test('`"input: prop"` (a "-string)', t => {
   const result = parseNestedPropRoot('"input: prop"');
 
-  expect(result).toBeNull();
+  t.assert.strictEqual(result, null);
 });
 
-test("`'input: prop'` (a '-string)", () => {
-  expect.assertions(1);
-
+test("`'input: prop'` (a '-string)", t => {
   const result = parseNestedPropRoot("'input: prop'");
 
-  expect(result).toBeNull();
+  t.assert.strictEqual(result, null);
 });

@@ -1,3 +1,7 @@
+import { it } from "node:test";
+
+import testRule from "../../../testUtils/testRule.js";
+
 import plugin from "../../../index.js";
 import rule from "../index.js";
 import { stripIndent } from "common-tags";
@@ -1864,7 +1868,7 @@ testRule({
   ]
 });
 
-it("doesn't let an @function in one file turn off checks in another", async () => {
+it("doesn't let an @function in one file turn off checks in another", async t => {
   const lint = code =>
     stylelint.lint({
       code,
@@ -1875,5 +1879,5 @@ it("doesn't let an @function in one file turn off checks in another", async () =
 
   const { results } = await lint("a { color: rgb(1); }");
 
-  expect(results[0].warnings).toHaveLength(1);
+  t.assert.strictEqual(results[0].warnings.length, 1);
 });

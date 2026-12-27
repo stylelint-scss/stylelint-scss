@@ -1,78 +1,81 @@
+import { describe, it } from "node:test";
+
 import isStandardSyntaxSelector from "../isStandardSyntaxSelector.js";
 
 describe("isStandardSyntaxSelector", () => {
-  it("type", () => {
-    expect(isStandardSyntaxSelector("a")).toBeTruthy();
+  it("type", t => {
+    t.assert.ok(isStandardSyntaxSelector("a"));
   });
-  it("class", () => {
-    expect(isStandardSyntaxSelector(".a")).toBeTruthy();
+  it("class", t => {
+    t.assert.ok(isStandardSyntaxSelector(".a"));
   });
-  it("attribute", () => {
-    expect(isStandardSyntaxSelector("[a=a]")).toBeTruthy();
+  it("attribute", t => {
+    t.assert.ok(isStandardSyntaxSelector("[a=a]"));
   });
-  it("universal", () => {
-    expect(isStandardSyntaxSelector("*")).toBeTruthy();
+  it("universal", t => {
+    t.assert.ok(isStandardSyntaxSelector("*"));
   });
-  it("pseudo-class", () => {
-    expect(isStandardSyntaxSelector("a:last-child")).toBeTruthy();
+  it("pseudo-class", t => {
+    t.assert.ok(isStandardSyntaxSelector("a:last-child"));
   });
-  it("pseudo-class with function", () => {
-    expect(isStandardSyntaxSelector("a:not(.b)")).toBeTruthy();
+  it("pseudo-class with function", t => {
+    t.assert.ok(isStandardSyntaxSelector("a:not(.b)"));
   });
-  it("pseudo-element", () => {
-    expect(isStandardSyntaxSelector("a::after")).toBeTruthy();
+  it("pseudo-element", t => {
+    t.assert.ok(isStandardSyntaxSelector("a::after"));
   });
-  it("compound", () => {
-    expect(isStandardSyntaxSelector("a.b")).toBeTruthy();
+  it("compound", t => {
+    t.assert.ok(isStandardSyntaxSelector("a.b"));
   });
-  it("complex", () => {
-    expect(isStandardSyntaxSelector("a > b")).toBeTruthy();
+  it("complex", t => {
+    t.assert.ok(isStandardSyntaxSelector("a > b"));
   });
-  it("list", () => {
-    expect(isStandardSyntaxSelector("a, b")).toBeTruthy();
+  it("list", t => {
+    t.assert.ok(isStandardSyntaxSelector("a, b"));
   });
-  it("SCSS interpolation (id)", () => {
-    expect(isStandardSyntaxSelector("#{50% - $n}")).toBeFalsy();
+  it("SCSS interpolation (id)", t => {
+    t.assert.ok(!isStandardSyntaxSelector("#{50% - $n}"));
   });
-  it("SCSS interpolation (class)", () => {
-    expect(isStandardSyntaxSelector(".n-#{$n}")).toBeFalsy();
+  it("SCSS interpolation (class)", t => {
+    t.assert.ok(!isStandardSyntaxSelector(".n-#{$n}"));
   });
-  it("SCSS interpolation (pseudo)", () => {
-    expect(isStandardSyntaxSelector(":n-#{$n}")).toBeFalsy();
+  it("SCSS interpolation (pseudo)", t => {
+    t.assert.ok(!isStandardSyntaxSelector(":n-#{$n}"));
   });
-  it("Less interpolation", () => {
-    expect(isStandardSyntaxSelector(".n-@{n}")).toBeFalsy();
+  it("Less interpolation", t => {
+    t.assert.ok(!isStandardSyntaxSelector(".n-@{n}"));
   });
-  it("Less extend", () => {
-    expect(isStandardSyntaxSelector(".a:extend(.a)")).toBeFalsy();
+  it("Less extend", t => {
+    t.assert.ok(!isStandardSyntaxSelector(".a:extend(.a)"));
   });
-  it("Less extend `all`", () => {
-    expect(isStandardSyntaxSelector(".a:extend(.a all)")).toBeFalsy();
+  it("Less extend `all`", t => {
+    t.assert.ok(!isStandardSyntaxSelector(".a:extend(.a all)"));
   });
-  it("Less extend inside ruleset", () => {
-    expect(isStandardSyntaxSelector("a { &:extend(.a all) }")).toBeFalsy();
+  it("Less extend inside ruleset", t => {
+    t.assert.ok(!isStandardSyntaxSelector("a { &:extend(.a all) }"));
   });
-  it("SCSS placeholder", () => {
-    expect(isStandardSyntaxSelector("%foo")).toBeFalsy();
+  it("SCSS placeholder", t => {
+    t.assert.ok(!isStandardSyntaxSelector("%foo"));
   });
-  it("Less mixin with resolved nested selectors", () => {
-    expect(isStandardSyntaxSelector(".foo().bar")).toBeFalsy();
-    expect(isStandardSyntaxSelector(".foo(@a, @b).bar")).toBeFalsy();
-    expect(isStandardSyntaxSelector(".foo()#bar")).toBeFalsy();
-    expect(isStandardSyntaxSelector(".foo()#bar")).toBeFalsy();
-    expect(isStandardSyntaxSelector(".foo() bar")).toBeFalsy();
-    expect(isStandardSyntaxSelector(".foo() + bar")).toBeFalsy();
-    expect(isStandardSyntaxSelector(".foo() > bar")).toBeFalsy();
-    expect(isStandardSyntaxSelector(".foo() ~ bar")).toBeFalsy();
-    expect(isStandardSyntaxSelector(".foo()[bar]")).toBeFalsy();
-    expect(isStandardSyntaxSelector(".foo()[bar='baz']")).toBeFalsy();
+  it("Less mixin with resolved nested selectors", t => {
+    t.assert.ok(!isStandardSyntaxSelector(".foo().bar"));
+    t.assert.ok(!isStandardSyntaxSelector(".foo(@a, @b).bar"));
+    t.assert.ok(!isStandardSyntaxSelector(".foo()#bar"));
+    t.assert.ok(!isStandardSyntaxSelector(".foo()#bar"));
+    t.assert.ok(!isStandardSyntaxSelector(".foo() bar"));
+    t.assert.ok(!isStandardSyntaxSelector(".foo() + bar"));
+    t.assert.ok(!isStandardSyntaxSelector(".foo() > bar"));
+    t.assert.ok(!isStandardSyntaxSelector(".foo() ~ bar"));
+    t.assert.ok(!isStandardSyntaxSelector(".foo()[bar]"));
+    t.assert.ok(!isStandardSyntaxSelector(".foo()[bar='baz']"));
   });
 
-  it("ERB templates", () => {
+  it("ERB templates", t => {
     // E. g. like in https://github.com/stylelint/stylelint/issues/4489
-    expect(isStandardSyntaxSelector("<% COLORS.each do |color| %>\na")).toBe(
+    t.assert.strictEqual(
+      isStandardSyntaxSelector("<% COLORS.each do |color| %>\na"),
       false
     );
-    expect(isStandardSyntaxSelector("<% eng %>\na")).toBe(false);
+    t.assert.strictEqual(isStandardSyntaxSelector("<% eng %>\na"), false);
   });
 });

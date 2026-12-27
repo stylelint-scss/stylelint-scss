@@ -1,4 +1,7 @@
+import testRule from "../../../testUtils/testRule.js";
+
 import rule from "../index.js";
+import { stripIndent } from "common-tags";
 
 const { ruleName, messages } = rule;
 
@@ -9,14 +12,14 @@ testRule({
 
   accept: [
     {
-      code: dedent`
+      code: stripIndent`
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         @each $key, $value in $font-weights {}
       `,
       description: "Proper map loop that gets both keys + values"
     },
     {
-      code: dedent`
+      code: stripIndent`
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         @each $key in map-keys($font-weights) {}
       `,
@@ -24,7 +27,7 @@ testRule({
         "Loop that just gets keys + has no need for values when using global function"
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map";
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         @each $key in map.keys($font-weights) {}
@@ -33,7 +36,7 @@ testRule({
         "Loop that just gets keys + has no need for values when loading sass module with default namespace"
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map";
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         @each $key in map-keys($font-weights) {}
@@ -42,7 +45,7 @@ testRule({
         "Loop that just gets keys + has no need for values when loading sass module with default namespace but using global function"
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map" as *;
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         @each $key in keys($font-weights) {}
@@ -51,7 +54,7 @@ testRule({
         "Loop that just gets keys + has no need for values when loading sass module with no namespace"
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map" as *;
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         @each $key in map-keys($font-weights) {}
@@ -60,7 +63,7 @@ testRule({
         "Loop that just gets keys + has no need for values when loading sass module with no namespace but using global function"
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map" as ns;
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         @each $key in ns.keys($font-weights) {}
@@ -69,7 +72,7 @@ testRule({
         "Loop that just gets keys + has no need for values when loading sass module with custom namespace"
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map" as ns;
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         @each $key in map-keys($font-weights) {}
@@ -78,7 +81,7 @@ testRule({
         "Loop that just gets keys + has no need for values when loading sass module with custom namespace but using global function"
     },
     {
-      code: dedent`
+      code: stripIndent`
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         $other-weights: ("regular": 400, "medium": 500, "bold": 700);
         @each $key, $value in map-keys($font-weights) {
@@ -89,7 +92,7 @@ testRule({
         "map-get pattern used with different hash than loop when using global function"
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map";
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         $other-weights: ("regular": 400, "medium": 500, "bold": 700);
@@ -101,7 +104,7 @@ testRule({
         "map.get pattern used with different hash than loop when loading sass module with default namespace"
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map";
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         $other-weights: ("regular": 400, "medium": 500, "bold": 700);
@@ -113,7 +116,7 @@ testRule({
         "map.get pattern used with different hash than loop when loading sass module with default namespace but using global function"
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map" as *;
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         $other-weights: ("regular": 400, "medium": 500, "bold": 700);
@@ -125,7 +128,7 @@ testRule({
         "map.get pattern used with different hash than loop when loading sass module with no namespace"
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map" as *;
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         $other-weights: ("regular": 400, "medium": 500, "bold": 700);
@@ -137,7 +140,7 @@ testRule({
         "map.get pattern used with different hash than loop when loading sass module with no namespace but using global function"
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map" as ns;
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         $other-weights: ("regular": 400, "medium": 500, "bold": 700);
@@ -149,7 +152,7 @@ testRule({
         "map.get pattern used with different hash than loop when loading sass module with custom namespace"
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map" as ns;
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         $other-weights: ("regular": 400, "medium": 500, "bold": 700);
@@ -164,7 +167,7 @@ testRule({
 
   reject: [
     {
-      code: dedent`
+      code: stripIndent`
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         @each $key in map-keys($font-weights) {
           $value: map-get($font-weights, $key);
@@ -179,7 +182,7 @@ testRule({
       endColumn: 38
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map";
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         @each $key in map.keys($font-weights) {
@@ -195,7 +198,7 @@ testRule({
       endColumn: 38
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map";
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         @each $key in map-keys($font-weights) {
@@ -211,7 +214,7 @@ testRule({
       endColumn: 38
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map" as *;
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         @each $key in keys($font-weights) {
@@ -227,7 +230,7 @@ testRule({
       endColumn: 34
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map" as *;
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         @each $key in map-keys($font-weights) {
@@ -243,7 +246,7 @@ testRule({
       endColumn: 38
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map" as ns;
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         @each $key in ns.keys($font-weights) {
@@ -259,7 +262,7 @@ testRule({
       endColumn: 37
     },
     {
-      code: dedent`
+      code: stripIndent`
         @use "sass:map" as ns;
         $font-weights: ("regular": 400, "medium": 500, "bold": 700);
         @each $key in map-keys($font-weights) {

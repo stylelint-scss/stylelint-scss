@@ -1,3 +1,5 @@
+import testRule from "../../../testUtils/testRule.js";
+
 import rule from "../index.js";
 
 const { ruleName } = rule;

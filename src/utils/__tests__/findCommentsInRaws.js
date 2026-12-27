@@ -1,34 +1,25 @@
+import { test } from "node:test";
+
 import * as scss from "postcss-scss";
 import findCommentsInRaws from "../findCommentsInRaws.js";
 import postcss from "postcss";
 
-/* eslint-disable jest/no-conditional-expect */
-
-function logError(err) {
-  console.log(err.stack); // eslint-disable-line no-console
-}
-
-test("// is the first statement in the file", () => {
-  expect.assertions(5);
-
+test("// is the first statement in the file", t => {
   return postcss()
     .process("// comment", { syntax: scss, from: undefined, parser: scss })
     .then(result => {
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(1);
-      expect(comments[0].text).toBe("comment");
-      expect(comments[0].inlineAfter).toBe(false);
-      expect(comments[0].inlineBefore).toBe(false);
-      expect(comments[0].source).toEqual({ start: 0, end: 9 });
-    })
-    .catch(logError);
+      t.assert.strictEqual(comments.length, 1);
+      t.assert.strictEqual(comments[0].text, "comment");
+      t.assert.strictEqual(comments[0].inlineAfter, false);
+      t.assert.strictEqual(comments[0].inlineBefore, false);
+      t.assert.deepStrictEqual(comments[0].source, { start: 0, end: 9 });
+    });
 });
 
-test("// is the first statement in a string, w/o pre-whs", () => {
-  expect.assertions(5);
-
+test("// is the first statement in a string, w/o pre-whs", t => {
   return postcss()
     .process(
       `a { width: 10; }
@@ -39,36 +30,30 @@ test("// is the first statement in a string, w/o pre-whs", () => {
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(1);
-      expect(comments[0].text).toBe("comment");
-      expect(comments[0].inlineAfter).toBe(false);
-      expect(comments[0].inlineBefore).toBe(false);
-      expect(comments[0].source).toEqual({ start: 17, end: 26 });
-    })
-    .catch(logError);
+      t.assert.strictEqual(comments.length, 1);
+      t.assert.strictEqual(comments[0].text, "comment");
+      t.assert.strictEqual(comments[0].inlineAfter, false);
+      t.assert.strictEqual(comments[0].inlineBefore, false);
+      t.assert.deepStrictEqual(comments[0].source, { start: 17, end: 26 });
+    });
 });
 
-test("CSS-comment is the first statement (and the last one) in a file", () => {
-  expect.assertions(5);
-
+test("CSS-comment is the first statement (and the last one) in a file", t => {
   return postcss()
     .process("/* comment1 */", { syntax: scss, from: undefined, parser: scss })
     .then(result => {
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(1);
-      expect(comments[0].text).toBe("comment1");
-      expect(comments[0].inlineAfter).toBe(false);
-      expect(comments[0].inlineBefore).toBe(false);
-      expect(comments[0].source).toEqual({ start: 0, end: 13 });
-    })
-    .catch(logError);
+      t.assert.strictEqual(comments.length, 1);
+      t.assert.strictEqual(comments[0].text, "comment1");
+      t.assert.strictEqual(comments[0].inlineAfter, false);
+      t.assert.strictEqual(comments[0].inlineBefore, false);
+      t.assert.deepStrictEqual(comments[0].source, { start: 0, end: 13 });
+    });
 });
 
-test("CSS-comment is the first statement (and the last one) in a string", () => {
-  expect.assertions(5);
-
+test("CSS-comment is the first statement (and the last one) in a string", t => {
   return postcss()
     .process(
       `
@@ -80,18 +65,15 @@ test("CSS-comment is the first statement (and the last one) in a string", () => 
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(1);
-      expect(comments[0].text).toBe("comment1");
-      expect(comments[0].inlineAfter).toBe(false);
-      expect(comments[0].inlineBefore).toBe(false);
-      expect(comments[0].source).toEqual({ start: 1, end: 14 });
-    })
-    .catch(logError);
+      t.assert.strictEqual(comments.length, 1);
+      t.assert.strictEqual(comments[0].text, "comment1");
+      t.assert.strictEqual(comments[0].inlineAfter, false);
+      t.assert.strictEqual(comments[0].inlineBefore, false);
+      t.assert.deepStrictEqual(comments[0].source, { start: 1, end: 14 });
+    });
 });
 
-test("Various.", () => {
-  expect.assertions(13);
-
+test("Various.", t => {
   return postcss()
     .process(
       `
@@ -116,28 +98,28 @@ test("Various.", () => {
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(3);
-      expect(comments[0].text).toBe("comment");
-      expect(comments[0].raws.startToken).toBe("/**!");
-      expect(comments[0].raws.endToken).toBe("*/");
-      expect(comments[0].inlineAfter).toBe(false);
-      expect(comments[0].source).toEqual({ start: 7, end: 21 });
-      expect(comments[1].type).toBe("double-slash");
-      expect(comments[1].text).toBe("there's a trailing whitespace at the end");
-      expect(comments[1].source).toEqual({ start: 49, end: 91 });
-      expect(comments[1].inlineAfter).toBe(true);
-      expect(comments[2].inlineBefore).toBe(true);
-      expect(comments[2].inlineAfter).toBe(true);
+      t.assert.strictEqual(comments.length, 3);
+      t.assert.strictEqual(comments[0].text, "comment");
+      t.assert.strictEqual(comments[0].raws.startToken, "/**!");
+      t.assert.strictEqual(comments[0].raws.endToken, "*/");
+      t.assert.strictEqual(comments[0].inlineAfter, false);
+      t.assert.deepStrictEqual(comments[0].source, { start: 7, end: 21 });
+      t.assert.strictEqual(comments[1].type, "double-slash");
+      t.assert.strictEqual(
+        comments[1].text,
+        "there's a trailing whitespace at the end"
+      );
+      t.assert.deepStrictEqual(comments[1].source, { start: 49, end: 91 });
+      t.assert.strictEqual(comments[1].inlineAfter, true);
+      t.assert.strictEqual(comments[2].inlineBefore, true);
+      t.assert.strictEqual(comments[2].inlineAfter, true);
       // Here we take into account the fact that postcss-scss transforms
       // `// comment` -> `/* comment*/`, thus adding 2 symbols to the end
-      expect(comments[2].source).toEqual({ start: 118, end: 132 });
-    })
-    .catch(logError);
+      t.assert.deepStrictEqual(comments[2].source, { start: 118, end: 132 });
+    });
 });
 
-test("//", () => {
-  expect.assertions(4);
-
+test("//", t => {
   return postcss()
     .process(
       `
@@ -149,17 +131,14 @@ test("//", () => {
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(1);
-      expect(comments[0].text).toBe("");
-      expect(comments[0].inlineAfter).toBe(false);
-      expect(comments[0].source).toEqual({ start: 7, end: 8 });
-    })
-    .catch(logError);
+      t.assert.strictEqual(comments.length, 1);
+      t.assert.strictEqual(comments[0].text, "");
+      t.assert.strictEqual(comments[0].inlineAfter, false);
+      t.assert.deepStrictEqual(comments[0].source, { start: 7, end: 8 });
+    });
 });
 
-test("// Inline comment, after {.", () => {
-  expect.assertions(3);
-
+test("// Inline comment, after {.", t => {
   return postcss()
     .process(
       `
@@ -173,16 +152,13 @@ test("// Inline comment, after {.", () => {
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(1);
-      expect(comments[0].text).toBe("Inline comment, after {.");
-      expect(comments[0].inlineAfter).toBe(true);
-    })
-    .catch(logError);
+      t.assert.strictEqual(comments.length, 1);
+      t.assert.strictEqual(comments[0].text, "Inline comment, after {.");
+      t.assert.strictEqual(comments[0].inlineAfter, true);
+    });
 });
 
-test("} // comment", () => {
-  expect.assertions(2);
-
+test("} // comment", t => {
   return postcss()
     .process(
       `
@@ -194,15 +170,12 @@ test("} // comment", () => {
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(1);
-      expect(comments[0].inlineAfter).toBe(true);
-    })
-    .catch(logError);
+      t.assert.strictEqual(comments.length, 1);
+      t.assert.strictEqual(comments[0].inlineAfter, true);
+    });
 });
 
-test("Triple-slash comment", () => {
-  expect.assertions(5);
-
+test("Triple-slash comment", t => {
   return postcss()
     .process("a {} /// comment", {
       syntax: scss,
@@ -213,18 +186,15 @@ test("Triple-slash comment", () => {
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(1);
-      expect(comments[0].text).toBe("comment");
-      expect(comments[0].raws.startToken).toBe("///");
-      expect(comments[0].inlineAfter).toBe(true);
-      expect(comments[0].raws.left).toBe(" ");
-    })
-    .catch(logError);
+      t.assert.strictEqual(comments.length, 1);
+      t.assert.strictEqual(comments[0].text, "comment");
+      t.assert.strictEqual(comments[0].raws.startToken, "///");
+      t.assert.strictEqual(comments[0].inlineAfter, true);
+      t.assert.strictEqual(comments[0].raws.left, " ");
+    });
 });
 
-test("Some fancy comment", () => {
-  expect.assertions(5);
-
+test("Some fancy comment", t => {
   return postcss()
     .process(
       `
@@ -239,21 +209,19 @@ test("Some fancy comment", () => {
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(1);
-      expect(comments[0].raws.startToken).toBe("/*!");
-      expect(comments[0].inlineAfter).toBe(false);
-      expect(comments[0].raws.left).toBe(
+      t.assert.strictEqual(comments.length, 1);
+      t.assert.strictEqual(comments[0].raws.startToken, "/*!");
+      t.assert.strictEqual(comments[0].inlineAfter, false);
+      t.assert.strictEqual(
+        comments[0].raws.left,
         `
        `
       );
-      expect(comments[0].source).toEqual({ start: 7, end: 189 });
-    })
-    .catch(logError);
+      t.assert.deepStrictEqual(comments[0].source, { start: 7, end: 189 });
+    });
 });
 
-test("Another fancy comment", () => {
-  expect.assertions(5);
-
+test("Another fancy comment", t => {
   return postcss()
     .process(
       `
@@ -267,20 +235,18 @@ test("Another fancy comment", () => {
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(1);
-      expect(comments[0].raws.startToken).toBe("/*");
-      expect(comments[0].inlineAfter).toBe(false);
-      expect(comments[0].raws.left).toBe(" ");
-      expect(comments[0].text).toBe(
+      t.assert.strictEqual(comments.length, 1);
+      t.assert.strictEqual(comments[0].raws.startToken, "/*");
+      t.assert.strictEqual(comments[0].inlineAfter, false);
+      t.assert.strictEqual(comments[0].raws.left, " ");
+      t.assert.strictEqual(
+        comments[0].text,
         'Example with animate.css\n      @import "animate.css/source/_base.css";\n      "aaand if we try to close it here?'
       );
-    })
-    .catch(logError);
+    });
 });
 
-test("Comments inside comments", () => {
-  expect.assertions(7);
-
+test("Comments inside comments", t => {
   return postcss()
     .process(
       `
@@ -294,20 +260,20 @@ test("Comments inside comments", () => {
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(3);
-      expect(comments[0].text).toBe("Text.. /* is that a new comment?");
-      expect(comments[0].source).toEqual({ start: 7, end: 44 });
-      expect(comments[1].text).toBe("And /* this */ ?");
-      expect(comments[1].source).toEqual({ start: 52, end: 70 });
-      expect(comments[2].text).toBe("And // this?");
-      expect(comments[2].source).toEqual({ start: 80, end: 97 });
-    })
-    .catch(logError);
+      t.assert.strictEqual(comments.length, 3);
+      t.assert.strictEqual(
+        comments[0].text,
+        "Text.. /* is that a new comment?"
+      );
+      t.assert.deepStrictEqual(comments[0].source, { start: 7, end: 44 });
+      t.assert.strictEqual(comments[1].text, "And /* this */ ?");
+      t.assert.deepStrictEqual(comments[1].source, { start: 52, end: 70 });
+      t.assert.strictEqual(comments[2].text, "And // this?");
+      t.assert.deepStrictEqual(comments[2].source, { start: 80, end: 97 });
+    });
 });
 
-test("No comments, but parsing a selector with ().", () => {
-  expect.assertions(1);
-
+test("No comments, but parsing a selector with ().", t => {
   return postcss()
     .process(
       `
@@ -325,14 +291,11 @@ test("No comments, but parsing a selector with ().", () => {
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(0);
-    })
-    .catch(logError);
+      t.assert.strictEqual(comments.length, 0);
+    });
 });
 
-test("Double backslash inside a string (issue #294)", () => {
-  expect.assertions(1);
-
+test("Double backslash inside a string (issue #294)", t => {
   return postcss()
     .process(
       `
@@ -345,14 +308,11 @@ test("Double backslash inside a string (issue #294)", () => {
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(0);
-    })
-    .catch(logError);
+      t.assert.strictEqual(comments.length, 0);
+    });
 });
 
-test("//-comment, Unix newlines", () => {
-  expect.assertions(2);
-
+test("//-comment, Unix newlines", t => {
   return postcss()
     .process("\n   // comment \n", {
       syntax: scss,
@@ -363,15 +323,12 @@ test("//-comment, Unix newlines", () => {
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(1);
-      expect(comments[0].source).toEqual({ start: 4, end: 14 });
-    })
-    .catch(logError);
+      t.assert.strictEqual(comments.length, 1);
+      t.assert.deepStrictEqual(comments[0].source, { start: 4, end: 14 });
+    });
 });
 
-test("CSS comment, Unix newlines", () => {
-  expect.assertions(2);
-
+test("CSS comment, Unix newlines", t => {
   return postcss()
     .process("\n   /* part 1 \n part 2*/ \n", {
       syntax: scss,
@@ -382,15 +339,12 @@ test("CSS comment, Unix newlines", () => {
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(1);
-      expect(comments[0].source).toEqual({ start: 4, end: 23 });
-    })
-    .catch(logError);
+      t.assert.strictEqual(comments.length, 1);
+      t.assert.deepStrictEqual(comments[0].source, { start: 4, end: 23 });
+    });
 });
 
-test("//-comment, Windows-newline", () => {
-  expect.assertions(2);
-
+test("//-comment, Windows-newline", t => {
   return postcss()
     .process("\r\n   // comment \r\n", {
       syntax: scss,
@@ -401,15 +355,12 @@ test("//-comment, Windows-newline", () => {
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(1);
-      expect(comments[0].source).toEqual({ start: 5, end: 15 });
-    })
-    .catch(logError);
+      t.assert.strictEqual(comments.length, 1);
+      t.assert.deepStrictEqual(comments[0].source, { start: 5, end: 15 });
+    });
 });
 
-test("CSS comment, Windows newlines", () => {
-  expect.assertions(2);
-
+test("CSS comment, Windows newlines", t => {
   return postcss()
     .process("\r\n   /* part 1 \r\n part 2*/ \r\n", {
       syntax: scss,
@@ -420,15 +371,12 @@ test("CSS comment, Windows newlines", () => {
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(1);
-      expect(comments[0].source).toEqual({ start: 5, end: 25 });
-    })
-    .catch(logError);
+      t.assert.strictEqual(comments.length, 1);
+      t.assert.deepStrictEqual(comments[0].source, { start: 5, end: 25 });
+    });
 });
 
-test("No comments; testing a dangerous case in function detection [`@media( ... )`]", () => {
-  expect.assertions(1);
-
+test("No comments; testing a dangerous case in function detection [`@media( ... )`]", t => {
   return postcss()
     .process("@media(min-width: 480px) { }", {
       syntax: scss,
@@ -439,7 +387,6 @@ test("No comments; testing a dangerous case in function detection [`@media( ... 
       const css = result.root.source.input.css;
       const comments = findCommentsInRaws(css);
 
-      expect(comments).toHaveLength(0);
-    })
-    .catch(logError);
+      t.assert.strictEqual(comments.length, 0);
+    });
 });

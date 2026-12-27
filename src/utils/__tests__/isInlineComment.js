@@ -1,15 +1,11 @@
+import { test } from "node:test";
+
 import * as scss from "postcss-scss";
 import isInlineComment from "../isInlineComment.js";
 import postcss from "postcss";
 
-/* eslint-disable jest/no-conditional-expect */
-
-function logError(err) {
-  console.log(err.stack); // eslint-disable-line no-console
-}
-
-test("Single-line comment, after ruleset.", () => {
-  expect.assertions(1);
+test("Single-line comment, after ruleset.", t => {
+  t.plan(1);
 
   return postcss()
     .process(
@@ -20,14 +16,13 @@ test("Single-line comment, after ruleset.", () => {
     )
     .then(result => {
       result.root.walkComments(comment => {
-        expect(isInlineComment(comment)).toBe(true);
+        t.assert.strictEqual(isInlineComment(comment), true);
       });
-    })
-    .catch(logError);
+    });
 });
 
-test("CSS comment, after ruleset.", () => {
-  expect.assertions(1);
+test("CSS comment, after ruleset.", t => {
+  t.plan(1);
 
   return postcss()
     .process(
@@ -38,14 +33,13 @@ test("CSS comment, after ruleset.", () => {
     )
     .then(result => {
       result.root.walkComments(comment => {
-        expect(isInlineComment(comment)).toBe(true);
+        t.assert.strictEqual(isInlineComment(comment), true);
       });
-    })
-    .catch(logError);
+    });
 });
 
-test("Single-line comment, after a decl.", () => {
-  expect.assertions(1);
+test("Single-line comment, after a decl.", t => {
+  t.plan(1);
 
   return postcss()
     .process(
@@ -58,14 +52,13 @@ test("Single-line comment, after a decl.", () => {
     )
     .then(result => {
       result.root.walkComments(comment => {
-        expect(isInlineComment(comment)).toBe(true);
+        t.assert.strictEqual(isInlineComment(comment), true);
       });
-    })
-    .catch(logError);
+    });
 });
 
-test("CSS comment, before a decl.", () => {
-  expect.assertions(1);
+test("CSS comment, before a decl.", t => {
+  t.plan(1);
 
   return postcss()
     .process(
@@ -78,14 +71,13 @@ test("CSS comment, before a decl.", () => {
     )
     .then(result => {
       result.root.walkComments(comment => {
-        expect(isInlineComment(comment)).toBe(true);
+        t.assert.strictEqual(isInlineComment(comment), true);
       });
-    })
-    .catch(logError);
+    });
 });
 
-test("Inline comment, after a {.", () => {
-  expect.assertions(1);
+test("Inline comment, after a {.", t => {
+  t.plan(1);
 
   return postcss()
     .process(
@@ -98,14 +90,13 @@ test("Inline comment, after a {.", () => {
     )
     .then(result => {
       result.root.walkComments(comment => {
-        expect(isInlineComment(comment)).toBe(true);
+        t.assert.strictEqual(isInlineComment(comment), true);
       });
-    })
-    .catch(logError);
+    });
 });
 
-test("Inline comment, after a selector (in a list). IGNORED.", () => {
-  expect.assertions(1);
+test("Inline comment, after a selector (in a list). IGNORED.", t => {
+  t.plan(1);
 
   return postcss()
     .process(
@@ -123,13 +114,12 @@ test("Inline comment, after a selector (in a list). IGNORED.", () => {
       result.root.walkComments(comment => {
         res = isInlineComment(comment);
       });
-      expect(res).toBeNull();
-    })
-    .catch(logError);
+      t.assert.strictEqual(res, null);
+    });
 });
 
-test("Inline comment, after a selector, comment prior. IGNORED.", () => {
-  expect.assertions(1);
+test("Inline comment, after a selector, comment prior. IGNORED.", t => {
+  t.plan(1);
 
   return postcss()
     .process(
@@ -147,13 +137,12 @@ test("Inline comment, after a selector, comment prior. IGNORED.", () => {
       result.root.walkComments(comment => {
         res = isInlineComment(comment);
       });
-      expect(res).toBeNull();
-    })
-    .catch(logError);
+      t.assert.strictEqual(res, null);
+    });
 });
 
-test("Multi-line comment, after a ruleset (new line).", () => {
-  expect.assertions(1);
+test("Multi-line comment, after a ruleset (new line).", t => {
+  t.plan(1);
 
   return postcss()
     .process(
@@ -165,14 +154,13 @@ test("Multi-line comment, after a ruleset (new line).", () => {
     )
     .then(result => {
       result.root.walkComments(comment => {
-        expect(isInlineComment(comment)).toBe(false);
+        t.assert.strictEqual(isInlineComment(comment), false);
       });
-    })
-    .catch(logError);
+    });
 });
 
-test("Single-line comment, after a ruleset (new line).", () => {
-  expect.assertions(1);
+test("Single-line comment, after a ruleset (new line).", t => {
+  t.plan(1);
 
   return postcss()
     .process(
@@ -184,8 +172,7 @@ test("Single-line comment, after a ruleset (new line).", () => {
     )
     .then(result => {
       result.root.walkComments(comment => {
-        expect(isInlineComment(comment)).toBe(false);
+        t.assert.strictEqual(isInlineComment(comment), false);
       });
-    })
-    .catch(logError);
+    });
 });

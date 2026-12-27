@@ -1,3 +1,5 @@
+import testRule from "../../../testUtils/testRule.js";
+
 import rule from "../index.js";
 
 const { ruleName, messages } = rule;
@@ -227,19 +229,12 @@ const rejectCases = [
   }
 ];
 
-// Run test with basic checks
-testRule({
-  ruleName,
-  config: [true]
-});
-
 // Run tests for each syntax variant
 for (const { syntaxLabel, ...options } of syntaxVariants) {
   testRule({
     ruleName,
     config: [true],
     ...options,
-    skipBasicChecks: true,
     accept: withSyntaxLabel(syntaxLabel, acceptCases)
   });
 
@@ -247,7 +242,6 @@ for (const { syntaxLabel, ...options } of syntaxVariants) {
     ruleName,
     config: [true],
     ...options,
-    skipBasicChecks: true,
     reject: withSyntaxLabel(syntaxLabel, rejectCases)
   });
 }
