@@ -1,5 +1,6 @@
 import { calculationOperatorSpaceChecker } from "../operator-no-unspaced/index.js";
 import eachRoot from "../../utils/eachRoot.js";
+import { isGridSeparator } from "../../utils/sassValueParser/index.js";
 import isWhitespace from "../../utils/isWhitespace.js";
 import namespace from "../../utils/namespace.js";
 import ruleUrl from "../../utils/ruleUrl.js";
@@ -29,6 +30,9 @@ function checkNewlineBefore({
   result
 }) {
   const symbol = string.substring(startIndex, endIndex + 1);
+
+  if (symbol === "/" && isGridSeparator(string, startIndex, node.prop)) return;
+
   let newLineBefore = false;
 
   let index = startIndex - 1;
