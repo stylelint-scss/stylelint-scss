@@ -138,13 +138,13 @@ export default function findOperators({
 /**
  * Checks if a character is an operator, a sign (+ or -), or part of a string
  *
- * @param {String} string - the source string
- * @param {Number} index - the index of the character in string to check
- * @param {Boolean} [isAfterColon] - if the value string a variable
+ * @param {string} string - the source string
+ * @param {number} index - the index of the character in string to check
+ * @param {boolean} [isAfterColon] - if the value string a variable
  *    value, a mixin/function parameter default. In such cases + and / tend
  *    to be operations more often
- * @param {String} [property] - the name of the property the string is a value of
- * @return {String|false}
+ * @param {string} [property] - the name of the property the string is a value of
+ * @return {string|false}
  *    • "op", if the character is a operator in a math/string operation
  *    • "sign" if it is a + or - before a numeric,
  *    • "char" if it is a part of a string,
@@ -198,9 +198,9 @@ function mathOperatorCharType(string, index, isAfterColon, property) {
 /**
  * Checks the specified `*` char type: operator, sign (*), part of string
  *
- * @param {String} string - the source string
- * @param {Number} index - the index of the character in string to check
- * @return {String|false}
+ * @param {string} string - the source string
+ * @param {number} index - the index of the character in string to check
+ * @return {string|false}
  *    • "op", if the character is a operator in a math/string operation
  *    • "sign" if it is a sign before a positive number,
  *    • "char" if it is a part of a string or identifier,
@@ -233,12 +233,12 @@ function checkMultiplication(string, index) {
 /**
  * Checks the specified `+` char type: operator, sign (+ or -), part of string
  *
- * @param {String} string - the source string
- * @param {Number} index - the index of the character in string to check
- * @param {Boolean} isAftercolon - if the value string a variable
+ * @param {string} string - the source string
+ * @param {number} index - the index of the character in string to check
+ * @param {boolean} isAftercolon - if the value string a variable
  *    value, a mixin/function parameter default. In such cases + is always an
  *    operator if surrounded by numbers/values with units
- * @return {String|false}
+ * @return {string|false}
  *    • "op", if the character is a operator in a math/string operation
  *    • "sign" if it is a sign before a positive number,
  *    • false - if it is none from above (most likely an error)
@@ -351,9 +351,9 @@ function checkPlus(string, index, isAftercolon) {
 /**
  * Checks the specified `-` character: operator, sign (+ or -), part of string
  *
- * @param {String} string - the source string
- * @param {Number} index - the index of the character in string to check
- * @return {String|false}
+ * @param {string} string - the source string
+ * @param {number} index - the index of the character in string to check
+ * @return {string|false}
  *    • "op", if the character is a operator in a math/string operation
  *    • "sign" if it is a sign before a negative number,
  *    • "char" if it is a part of a string or identifier,
@@ -549,13 +549,13 @@ function checkMinus(string, index) {
 /**
  * Checks the specified `/` character: operator, sign (+ or -), part of string
  *
- * @param {String} string - the source string
- * @param {Number} index - the index of the character in string to check
- * @param {Boolean} isAfterColon - if the value string a variable
+ * @param {string} string - the source string
+ * @param {number} index - the index of the character in string to check
+ * @param {boolean} isAfterColon - if the value string a variable
  *    value, a mixin/function parameter default. In such cases / is always an
  *    operator if surrounded by numbers/values with units
- * @param {String} [property] - the name of the property the string is a value of
- * @return {String|false}
+ * @param {string} [property] - the name of the property the string is a value of
+ * @return {string|false}
  *    • "op", if the character is a operator in a math/string operation
  *    • "char" if it gets compiled as-is, e.g. `font: 10px/1.2;`,
  *    • false - if it is none from above (most likely an error)
@@ -677,19 +677,37 @@ function checkSlash(string, index, isAfterColon, property) {
  * Checks if the property is a grid property, i.e. a property whose value
  * may contain slash-separated grid lines, e.g. `grid-area: 1 / 2 / 1 / 2`
  *
- * @param {String} [property] - the name of the property
- * @return {Boolean} true, if the property is a grid property
+ * @param {string} [property] - the name of the property
+ * @return {boolean} true, if the property is a grid property
  */
 function isGridShorthandProperty(property) {
   return typeof property === "string" && /^grid(?:-|$)/i.test(property);
 }
 
 /**
+ * Checks if a slash separates grid values, as opposed to a division nested in
+ * a function, parentheses or interpolation
+ *
+ * @param {string} string - the input string
+ * @param {number} index - the index of the slash
+ * @param {string} [property] - the name of the property
+ * @return {boolean} true, if the slash is a grid separator
+ */
+export function isGridSeparator(string, index, property) {
+  const before = string.substring(0, index);
+
+  return (
+    /^grid(?:-(?:area|column|row|template))?$/i.test(property) &&
+    before.split(/[({]/).length === before.split(/[)}]/).length
+  );
+}
+
+/**
  * Checks the specified `%` character: operator or part of value
  *
- * @param {String} string - the source string
- * @param {Number} index - the index of the character in string to check
- * @return {String|false}
+ * @param {string} string - the source string
+ * @param {number} index - the index of the character in string to check
+ * @return {string|false}
  *    • "op", if the character is a operator in a math/string operation
  *    • "char" if it gets compiled as-is, e.g. `width: 10%`,
  *    • false - if it is none from above (most likely an error)
@@ -780,8 +798,8 @@ function isInsideInterpolation(string, index) {
 /**
  * Checks if the character is inside a function arguments
  *
- * @param {String} string - the input string
- * @param {Number} index - current character index
+ * @param {string} string - the input string
+ * @param {number} index - current character index
  * @return {{ is: boolean, fn: string | null }} `is`: inside function arguments; `fn`: the function name
  */
 export function isInsideFunctionCall(string, index) {
@@ -804,9 +822,9 @@ export function isInsideFunctionCall(string, index) {
  * where angle brackets denote a CSS data type rather than comparison operators,
  * e.g. the `<color>` in `attr(data-color type(<color>))`
  *
- * @param {String} string - the input string
- * @param {Number} index - current character index
- * @return {Boolean}
+ * @param {string} string - the input string
+ * @param {number} index - current character index
+ * @return {boolean}
  */
 function isInsideTypeFunctionCall(string, index) {
   const before = string.substring(0, index);
@@ -820,7 +838,7 @@ function isInsideTypeFunctionCall(string, index) {
  * Checks if there is a string before the character.
  * Also checks if there is a math operator in between
  *
- * @param {String} before - the input string that preceses the character
+ * @param {string} before - the input string that preceses the character
  * @return {{ is: boolean, opsBetween: boolean }} `is`: there is a string; `opsBetween`: there are operators in between
  */
 function isStringBefore(before) {
@@ -903,7 +921,7 @@ function isParensBefore(before) {
  * Checks if there is an interpolation before the character.
  * Also checks if there is a math operator in between
  *
- * @param {String} before - the input string that preceses the character
+ * @param {string} before - the input string that preceses the character
  * @return {{ is: boolean, opsBetween: boolean }} `is`: there is an interpolation; `opsBetween`: there are operators in between
  */
 function isInterpolationBefore(before) {
@@ -1029,8 +1047,8 @@ function isComparisonOperatorBefore(before) {
 /**
  * Checks if the input string is a hex color value
  *
- * @param {String} string - the input
- * @return {Boolean} true, if the input is a hex color
+ * @param {string} string - the input
+ * @return {boolean} true, if the input is a hex color
  */
 function isHexColor(string) {
   return string.trim().search(/^#(?:[\da-f]{3}|[\da-f]{6})$/i) !== -1;
@@ -1053,9 +1071,9 @@ function isHexColorBefore(before) {
  * In other words, the current char is at the start of a possible operation,
  * e.g. at the string start, after the opening paren or after a comma
  *
- * @param {String} string - the input string
- * @param {Number} index - current char's position in string
- * @return {Boolean}
+ * @param {string} string - the input string
+ * @param {number} index - current char's position in string
+ * @return {boolean}
  */
 function isNoOperandBefore(string, index) {
   const before = string.substring(0, index).trim();
