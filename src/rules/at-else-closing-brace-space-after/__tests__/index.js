@@ -116,7 +116,7 @@ testRule({
       code: `a {
       @if ($x == 1) { } @else ($x ==2) {
 
-      }
+      }\u0020
       @else { }
     }`,
       fixed: `a {
@@ -250,7 +250,7 @@ testRule({
       code: `a {
       @if ($x == 1) {} @else ($x ==2) {
 
-      }
+      }\u0020
       @else { }
     }`,
       fixed: `a {

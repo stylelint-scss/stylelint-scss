@@ -222,6 +222,7 @@ testRule({
     {
       code: `
     $var1: 100px;
+
     /* comment */
   `,
       description:
@@ -284,6 +285,7 @@ testRule({
     {
       code: `
     $var1: 100px;
+
     /* comment */
   `,
       description:

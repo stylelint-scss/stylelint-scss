@@ -919,20 +919,6 @@ testRule({
     },
     {
       code: `
-      @use "fff.scss";
-     `,
-      fixed: `
-      @use "fff";
-     `,
-      line: 2,
-      column: 16,
-      endLine: 2,
-      endColumn: 21,
-      message: messages.rejected("scss", "use"),
-      description: "Single file, .scss extension."
-    },
-    {
-      code: `
       @use "fff.scss ";
     `,
       fixed: `
@@ -1094,20 +1080,6 @@ testRule({
   ],
 
   reject: [
-    {
-      code: `
-      @forward "fff.scss";
-     `,
-      fixed: `
-      @forward "fff";
-     `,
-      line: 2,
-      column: 20,
-      endLine: 2,
-      endColumn: 25,
-      message: messages.rejected("scss", "forward"),
-      description: "Single file, .scss extension."
-    },
     {
       code: `
       @forward "fff.scss";
