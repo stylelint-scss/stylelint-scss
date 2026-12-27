@@ -38,7 +38,7 @@ jobs:
           cache: npm
 
       - name: Install npm dependencies
-        run: npm run ci
+        run: npm ci
 
       - name: Run tests
         run: npm test
@@ -84,7 +84,7 @@ jobs:
           cache: npm
 
       - name: Install npm dependencies
-        run: npm run ci
+        run: npm ci
 
       - name: Install stylelint ${{ matrix.stylelint }}
         run: npm install --no-save --ignore-scripts stylelint@${{ matrix.stylelint }}
