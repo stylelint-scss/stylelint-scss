@@ -1,3 +1,11 @@
+# 7.6.1
+
+- Fixed: `dollar-variable-no-missing-interpolation` fix crash on `@use` paths ending with a slash (#1439).
+- Fixed: `operator-no-newline-after` false positives for slashes in grid properties (#1441).
+- Fixed: `operator-no-newline-before` false positives for slashes in grid properties (#1441).
+
+**Full Changelog**: https://github.com/stylelint-scss/stylelint-scss/compare/v7.6.0...v7.6.1
+
 # 7.6.0
 
 - Added: `selector-no-invalid` rule (#1398).
