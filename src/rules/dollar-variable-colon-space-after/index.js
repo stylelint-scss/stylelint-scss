@@ -190,8 +190,19 @@ export function variableColonSpaceChecker({
 
   root.walkAtRules("include", atRule => {
     const baseIndex = atRuleParamIndex(atRule);
+    const argumentCount = findNamedArguments(atRule.params).length;
 
-    findNamedArguments(atRule.params).forEach((argument, argumentIndex) => {
+    for (
+      let argumentIndex = 0;
+      argumentIndex < argumentCount;
+      argumentIndex++
+    ) {
+      const argument = findNamedArguments(atRule.params)[argumentIndex];
+
+      if (!argument) {
+        continue;
+      }
+
       locationChecker({
         source: atRule.params,
         index: argument.colonIndex,
@@ -243,7 +254,7 @@ export function variableColonSpaceChecker({
           });
         }
       });
-    });
+    }
   });
 }
 
