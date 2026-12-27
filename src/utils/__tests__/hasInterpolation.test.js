@@ -1,8 +1,8 @@
-import { it } from "node:test";
+import { test } from "node:test";
 
 import hasInterpolation from "../hasInterpolation.js";
 
-it("hasInterpolation", t => {
+test("hasInterpolation", t => {
   t.assert.ok(hasInterpolation("(min-width#{$value}: 10px)"));
   t.assert.ok(hasInterpolation("(@{value}min-width : 10px)"));
   t.assert.ok(hasInterpolation("#{$Attr}-color"));

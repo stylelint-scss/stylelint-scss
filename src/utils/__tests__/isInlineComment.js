@@ -4,175 +4,157 @@ import * as scss from "postcss-scss";
 import isInlineComment from "../isInlineComment.js";
 import postcss from "postcss";
 
-test("Single-line comment, after ruleset.", t => {
+test("Single-line comment, after ruleset.", async t => {
   t.plan(1);
 
-  return postcss()
-    .process(
-      `
+  const result = await postcss().process(
+    `
       a {} // comment
     `,
-      { syntax: scss, from: undefined, parser: scss }
-    )
-    .then(result => {
-      result.root.walkComments(comment => {
-        t.assert.strictEqual(isInlineComment(comment), true);
-      });
-    });
+    { syntax: scss, from: undefined, parser: scss }
+  );
+
+  result.root.walkComments(comment => {
+    t.assert.strictEqual(isInlineComment(comment), true);
+  });
 });
 
-test("CSS comment, after ruleset.", t => {
+test("CSS comment, after ruleset.", async t => {
   t.plan(1);
 
-  return postcss()
-    .process(
-      `
+  const result = await postcss().process(
+    `
       a {} /* comment */
     `,
-      { syntax: scss, from: undefined, parser: scss }
-    )
-    .then(result => {
-      result.root.walkComments(comment => {
-        t.assert.strictEqual(isInlineComment(comment), true);
-      });
-    });
+    { syntax: scss, from: undefined, parser: scss }
+  );
+
+  result.root.walkComments(comment => {
+    t.assert.strictEqual(isInlineComment(comment), true);
+  });
 });
 
-test("Single-line comment, after a decl.", t => {
+test("Single-line comment, after a decl.", async t => {
   t.plan(1);
 
-  return postcss()
-    .process(
-      `
+  const result = await postcss().process(
+    `
       a {
         width: 10px; // hmm
       }
     `,
-      { syntax: scss, from: undefined, parser: scss }
-    )
-    .then(result => {
-      result.root.walkComments(comment => {
-        t.assert.strictEqual(isInlineComment(comment), true);
-      });
-    });
+    { syntax: scss, from: undefined, parser: scss }
+  );
+
+  result.root.walkComments(comment => {
+    t.assert.strictEqual(isInlineComment(comment), true);
+  });
 });
 
-test("CSS comment, before a decl.", t => {
+test("CSS comment, before a decl.", async t => {
   t.plan(1);
 
-  return postcss()
-    .process(
-      `
+  const result = await postcss().process(
+    `
       a {
         /* CSS comment, before a decl */ width: 10px;
       }
     `,
-      { syntax: scss, from: undefined, parser: scss }
-    )
-    .then(result => {
-      result.root.walkComments(comment => {
-        t.assert.strictEqual(isInlineComment(comment), true);
-      });
-    });
+    { syntax: scss, from: undefined, parser: scss }
+  );
+
+  result.root.walkComments(comment => {
+    t.assert.strictEqual(isInlineComment(comment), true);
+  });
 });
 
-test("Inline comment, after a {.", t => {
+test("Inline comment, after a {.", async t => {
   t.plan(1);
 
-  return postcss()
-    .process(
-      `
+  const result = await postcss().process(
+    `
       a { // Inline comment, after a {.
         width: 10px;
       }
     `,
-      { syntax: scss, from: undefined, parser: scss }
-    )
-    .then(result => {
-      result.root.walkComments(comment => {
-        t.assert.strictEqual(isInlineComment(comment), true);
-      });
-    });
+    { syntax: scss, from: undefined, parser: scss }
+  );
+
+  result.root.walkComments(comment => {
+    t.assert.strictEqual(isInlineComment(comment), true);
+  });
 });
 
-test("Inline comment, after a selector (in a list). IGNORED.", t => {
+test("Inline comment, after a selector (in a list). IGNORED.", async t => {
   t.plan(1);
 
-  return postcss()
-    .process(
-      `
+  const result = await postcss().process(
+    `
       a, // comment
       b {
         width: 10px;
       }
     `,
-      { syntax: scss, from: undefined, parser: scss }
-    )
-    .then(result => {
-      let res = null;
+    { syntax: scss, from: undefined, parser: scss }
+  );
 
-      result.root.walkComments(comment => {
-        res = isInlineComment(comment);
-      });
-      t.assert.strictEqual(res, null);
-    });
+  let res = null;
+
+  result.root.walkComments(comment => {
+    res = isInlineComment(comment);
+  });
+  t.assert.strictEqual(res, null);
 });
 
-test("Inline comment, after a selector, comment prior. IGNORED.", t => {
+test("Inline comment, after a selector, comment prior. IGNORED.", async t => {
   t.plan(1);
 
-  return postcss()
-    .process(
-      `
+  const result = await postcss().process(
+    `
       a,
       b {
         width: /* comment inside decl */ 10px;
       }
     `,
-      { syntax: scss, from: undefined, parser: scss }
-    )
-    .then(result => {
-      let res = null;
+    { syntax: scss, from: undefined, parser: scss }
+  );
 
-      result.root.walkComments(comment => {
-        res = isInlineComment(comment);
-      });
-      t.assert.strictEqual(res, null);
-    });
+  let res = null;
+
+  result.root.walkComments(comment => {
+    res = isInlineComment(comment);
+  });
+  t.assert.strictEqual(res, null);
 });
 
-test("Multi-line comment, after a ruleset (new line).", t => {
+test("Multi-line comment, after a ruleset (new line).", async t => {
   t.plan(1);
 
-  return postcss()
-    .process(
-      `
+  const result = await postcss().process(
+    `
       a {}
       /* comment */
     `,
-      { syntax: scss, from: undefined, parser: scss }
-    )
-    .then(result => {
-      result.root.walkComments(comment => {
-        t.assert.strictEqual(isInlineComment(comment), false);
-      });
-    });
+    { syntax: scss, from: undefined, parser: scss }
+  );
+
+  result.root.walkComments(comment => {
+    t.assert.strictEqual(isInlineComment(comment), false);
+  });
 });
 
-test("Single-line comment, after a ruleset (new line).", t => {
+test("Single-line comment, after a ruleset (new line).", async t => {
   t.plan(1);
 
-  return postcss()
-    .process(
-      `
+  const result = await postcss().process(
+    `
       a {}
       // comment
     `,
-      { syntax: scss, from: undefined, parser: scss }
-    )
-    .then(result => {
-      result.root.walkComments(comment => {
-        t.assert.strictEqual(isInlineComment(comment), false);
-      });
-    });
+    { syntax: scss, from: undefined, parser: scss }
+  );
+
+  result.root.walkComments(comment => {
+    t.assert.strictEqual(isInlineComment(comment), false);
+  });
 });
