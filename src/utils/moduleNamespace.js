@@ -41,7 +41,10 @@ export default function moduleNamespace(root, module) {
 }
 
 function getDefaultNamespace(module) {
-  return module.match(/([^/:]+)$/)[1].replace(/\.[^.]+$/, "");
+  return module
+    .split(/[/:]/)
+    .pop()
+    .replace(/\.[^.]+$/, "");
 }
 
 function getCustomNamespace(module, rule) {

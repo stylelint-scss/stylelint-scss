@@ -496,6 +496,21 @@ testRule({
     },
     {
       code: `
+      @use "../utilities/" as ns;
+
+      a {
+        --foo: ns.$b;
+      }
+      `,
+      line: 5,
+      column: 16,
+      endLine: 5,
+      endColumn: 21,
+      message: messages.rejected("--foo", "ns.$b"),
+      description: "when the @use path ends with a slash"
+    },
+    {
+      code: `
       @use "config" as *;
 
       $gap: 8px;
