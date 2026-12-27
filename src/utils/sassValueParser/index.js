@@ -24,7 +24,7 @@
  */
 export default function findOperators({
   string,
-  globalIndex,
+  globalIndex = 0,
   isAfterColon,
   property,
   callback
@@ -235,7 +235,7 @@ function checkMultiplication(string, index) {
  *
  * @param {string} string - the source string
  * @param {number} index - the index of the character in string to check
- * @param {boolean} isAftercolon - if the value string a variable
+ * @param {boolean} [isAftercolon] - if the value string a variable
  *    value, a mixin/function parameter default. In such cases + is always an
  *    operator if surrounded by numbers/values with units
  * @return {string|false}
@@ -551,7 +551,7 @@ function checkMinus(string, index) {
  *
  * @param {string} string - the source string
  * @param {number} index - the index of the character in string to check
- * @param {boolean} isAfterColon - if the value string a variable
+ * @param {boolean} [isAfterColon] - if the value string a variable
  *    value, a mixin/function parameter default. In such cases / is always an
  *    operator if surrounded by numbers/values with units
  * @param {string} [property] - the name of the property the string is a value of
@@ -697,7 +697,7 @@ export function isGridSeparator(string, index, property) {
   const before = string.substring(0, index);
 
   return (
-    /^grid(?:-(?:area|column|row|template))?$/i.test(property) &&
+    /^grid(?:-(?:area|column|row|template))?$/i.test(property ?? "") &&
     before.split(/[({]/).length === before.split(/[)}]/).length
   );
 }
@@ -803,6 +803,7 @@ function isInsideInterpolation(string, index) {
  * @return {{ is: boolean, fn: string | null }} `is`: inside function arguments; `fn`: the function name
  */
 export function isInsideFunctionCall(string, index) {
+  /** @type {{ is: boolean, fn: string | null }} */
   const result = { is: false, fn: null };
   const before = string.substring(0, index).trim();
   const after = string.substring(index + 1).trim();

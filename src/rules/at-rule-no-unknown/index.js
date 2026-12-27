@@ -82,7 +82,10 @@ function rule(primaryOption, secondaryOptions) {
             result,
             node: warning.node,
             start: { line: warning.line, column: warning.column },
-            end: { line: warning.endLine, column: warning.endColumn }
+            end: {
+              line: warning.endLine ?? warning.line,
+              column: warning.endColumn ?? warning.column
+            }
           });
         }
       }
