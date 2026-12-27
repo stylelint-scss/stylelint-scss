@@ -181,6 +181,28 @@ testRule({
 
   reject: [
     {
+      code: `a {} // x
+b {} // y
+`,
+      description: "never. Multiple comments",
+      warnings: [
+        {
+          message: messages.rejected,
+          line: 1,
+          column: 6,
+          endLine: 1,
+          endColumn: 10
+        },
+        {
+          message: messages.rejected,
+          line: 2,
+          column: 6,
+          endLine: 2,
+          endColumn: 10
+        }
+      ]
+    },
+    {
       code: "a {} // comment",
       message: messages.rejected,
       description: "Inline comment, outside a ruleset."

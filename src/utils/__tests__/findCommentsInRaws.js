@@ -14,7 +14,6 @@ test("// is the first statement in the file", t => {
       t.assert.strictEqual(comments.length, 1);
       t.assert.strictEqual(comments[0].text, "comment");
       t.assert.strictEqual(comments[0].inlineAfter, false);
-      t.assert.strictEqual(comments[0].inlineBefore, false);
       t.assert.deepStrictEqual(comments[0].source, { start: 0, end: 9 });
     });
 });
@@ -33,7 +32,6 @@ test("// is the first statement in a string, w/o pre-whs", t => {
       t.assert.strictEqual(comments.length, 1);
       t.assert.strictEqual(comments[0].text, "comment");
       t.assert.strictEqual(comments[0].inlineAfter, false);
-      t.assert.strictEqual(comments[0].inlineBefore, false);
       t.assert.deepStrictEqual(comments[0].source, { start: 17, end: 26 });
     });
 });
@@ -48,7 +46,6 @@ test("CSS-comment is the first statement (and the last one) in a file", t => {
       t.assert.strictEqual(comments.length, 1);
       t.assert.strictEqual(comments[0].text, "comment1");
       t.assert.strictEqual(comments[0].inlineAfter, false);
-      t.assert.strictEqual(comments[0].inlineBefore, false);
       t.assert.deepStrictEqual(comments[0].source, { start: 0, end: 13 });
     });
 });
@@ -68,7 +65,6 @@ test("CSS-comment is the first statement (and the last one) in a string", t => {
       t.assert.strictEqual(comments.length, 1);
       t.assert.strictEqual(comments[0].text, "comment1");
       t.assert.strictEqual(comments[0].inlineAfter, false);
-      t.assert.strictEqual(comments[0].inlineBefore, false);
       t.assert.deepStrictEqual(comments[0].source, { start: 1, end: 14 });
     });
 });
@@ -100,8 +96,7 @@ test("Various.", t => {
 
       t.assert.strictEqual(comments.length, 3);
       t.assert.strictEqual(comments[0].text, "comment");
-      t.assert.strictEqual(comments[0].raws.startToken, "/**!");
-      t.assert.strictEqual(comments[0].raws.endToken, "*/");
+      t.assert.strictEqual(comments[0].raw, "/**! comment */");
       t.assert.strictEqual(comments[0].inlineAfter, false);
       t.assert.deepStrictEqual(comments[0].source, { start: 7, end: 21 });
       t.assert.strictEqual(comments[1].type, "double-slash");
@@ -111,11 +106,8 @@ test("Various.", t => {
       );
       t.assert.deepStrictEqual(comments[1].source, { start: 49, end: 91 });
       t.assert.strictEqual(comments[1].inlineAfter, true);
-      t.assert.strictEqual(comments[2].inlineBefore, true);
       t.assert.strictEqual(comments[2].inlineAfter, true);
-      // Here we take into account the fact that postcss-scss transforms
-      // `// comment` -> `/* comment*/`, thus adding 2 symbols to the end
-      t.assert.deepStrictEqual(comments[2].source, { start: 118, end: 132 });
+      t.assert.deepStrictEqual(comments[2].source, { start: 116, end: 130 });
     });
 });
 
@@ -188,9 +180,7 @@ test("Triple-slash comment", t => {
 
       t.assert.strictEqual(comments.length, 1);
       t.assert.strictEqual(comments[0].text, "comment");
-      t.assert.strictEqual(comments[0].raws.startToken, "///");
       t.assert.strictEqual(comments[0].inlineAfter, true);
-      t.assert.strictEqual(comments[0].raws.left, " ");
     });
 });
 
@@ -210,13 +200,7 @@ test("Some fancy comment", t => {
       const comments = findCommentsInRaws(css);
 
       t.assert.strictEqual(comments.length, 1);
-      t.assert.strictEqual(comments[0].raws.startToken, "/*!");
       t.assert.strictEqual(comments[0].inlineAfter, false);
-      t.assert.strictEqual(
-        comments[0].raws.left,
-        `
-       `
-      );
       t.assert.deepStrictEqual(comments[0].source, { start: 7, end: 189 });
     });
 });
@@ -236,9 +220,7 @@ test("Another fancy comment", t => {
       const comments = findCommentsInRaws(css);
 
       t.assert.strictEqual(comments.length, 1);
-      t.assert.strictEqual(comments[0].raws.startToken, "/*");
       t.assert.strictEqual(comments[0].inlineAfter, false);
-      t.assert.strictEqual(comments[0].raws.left, " ");
       t.assert.strictEqual(
         comments[0].text,
         'Example with animate.css\n      @import "animate.css/source/_base.css";\n      "aaand if we try to close it here?'
@@ -269,7 +251,7 @@ test("Comments inside comments", t => {
       t.assert.strictEqual(comments[1].text, "And /* this */ ?");
       t.assert.deepStrictEqual(comments[1].source, { start: 52, end: 70 });
       t.assert.strictEqual(comments[2].text, "And // this?");
-      t.assert.deepStrictEqual(comments[2].source, { start: 80, end: 97 });
+      t.assert.deepStrictEqual(comments[2].source, { start: 78, end: 95 });
     });
 });
 
@@ -390,3 +372,26 @@ test("No comments; testing a dangerous case in function detection [`@media( ... 
       t.assert.strictEqual(comments.length, 0);
     });
 });
+
+for (const [description, css, texts] of [
+  ["apostrophe in a string", `a { b: "it's"; } // x\n`, ["x"]],
+  ["escaped backslash in a string", `a { b: "\\\\"; } // x\n`, ["x"]],
+  ["//-comment ending with a paren at the end of the file", "// (x)", ["(x)"]],
+  ["//-comment ending with a quote at the end of the file", '// "x"', ['"x"']],
+  ["CSS comment without inner whitespace", "/*x*/", ["x"]],
+  [
+    "comments after a quoted url",
+    `a { b: url("a" /* don't */); } // x`,
+    ["don't", "x"]
+  ],
+  ["function inside url", "a { b: url(#{f($a)}//x); }", []]
+]) {
+  test(description, t => {
+    const comments = findCommentsInRaws(css);
+
+    t.assert.deepStrictEqual(
+      comments.map(comment => comment.text),
+      texts
+    );
+  });
+}
