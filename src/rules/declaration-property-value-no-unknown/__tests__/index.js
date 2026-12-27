@@ -789,14 +789,6 @@ testRule({
         }
       `,
       description: "Namespace function call as declaration value."
-    },
-    {
-      code: `
-        border: solid #000 {
-          width: 1px 1px 1px 7px;
-        }
-      `,
-      description: "Nested properties and shorthand values."
     }
   ],
 

@@ -1135,10 +1135,6 @@ testRule({
       description: "width: 8px/2px- 5."
     },
     {
-      code: "a { width: 8px/2px- 5; }",
-      description: "width: 8px/2px- 5."
-    },
-    {
       code: "a { width: 8px/2px- ss; }",
       description: "width: 8px/2px- ss."
     },

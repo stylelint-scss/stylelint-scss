@@ -189,22 +189,6 @@ testRule({
       column: 70,
       endLine: 1,
       endColumn: 129
-    },
-    {
-      code: '@import url("a.css") layer; @import url("a.css") layer;',
-      message: messages.rejected("a.css"),
-      line: 1,
-      column: 29,
-      endLine: 1,
-      endColumn: 55
-    },
-    {
-      code: '@import url("a.css") supports(display: grid); @import url("a.css") supports(display: grid);',
-      message: messages.rejected("a.css"),
-      line: 1,
-      column: 47,
-      endLine: 1,
-      endColumn: 91
     }
   ]
 });

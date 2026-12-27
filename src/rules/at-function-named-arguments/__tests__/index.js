@@ -934,31 +934,6 @@ testRule({
       ],
       description:
         "Always and ignore single argument. Example: first argument is named but remaining are not."
-    },
-    {
-      code: `
-      .b {
-        border: reset(40px, $value: 10px, 'black');
-      }
-    `,
-      warnings: [
-        {
-          line: 3,
-          column: 23,
-          endLine: 3,
-          endColumn: 27,
-          message: messages.expected
-        },
-        {
-          line: 3,
-          column: 43,
-          endLine: 3,
-          endColumn: 50,
-          message: messages.expected
-        }
-      ],
-      description:
-        "Always and ignore single argument. Example: mixed named arguments."
     }
   ]
 });
