@@ -30,8 +30,6 @@
     "postcss-value-parser": "^4.2.0"
   },
   "devDependencies": {
-    "@lavamoat/allow-scripts": "^5.1.1",
-    "@lavamoat/preinstall-always-fail": "^3.0.2",
     "@types/node": "^26.6.12",
     "common-tags": "^1.8.2",
     "eslint": "^10.17.0",
@@ -74,10 +72,5 @@
     "generate-contributors-list": "githubcontrib --owner stylelint-scss --repo stylelint-scss --cols 6 --sortOrder desc --filter greenkeeper[bot],dependabot[bot] --showlogin true --imagesize 80 --format html",
     "prepare": "husky",
     "typecheck": "tsc"
-  },
-  "lavamoat": {
-    "allowScripts": {
-      "@lavamoat/preinstall-always-fail#3.0.2": false
-    }
   }
 }
