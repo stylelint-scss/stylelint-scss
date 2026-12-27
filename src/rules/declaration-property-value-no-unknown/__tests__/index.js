@@ -15,6 +15,22 @@ testRule({
 
   accept: [
     {
+      code: "a { color: null; }",
+      description: "null omits the declaration"
+    },
+    {
+      code: "a { width: null /* comment */; }",
+      description: "null followed by a comment"
+    },
+    {
+      code: "a { font: { size: null; } }",
+      description: "null in a nested property"
+    },
+    {
+      code: "a { margin: 1px\n  math.div(4px, 2)\n  3px; }",
+      description: "multi-line value with a namespaced function"
+    },
+    {
       code: "a { top: 0; }"
     },
     {
@@ -793,6 +809,60 @@ testRule({
   ],
 
   reject: [
+    {
+      code: "a { margin: 1px 2px\n    3px\n    4foo; }",
+      message: messages.rejected("margin", "4foo"),
+      line: 3,
+      column: 5,
+      endLine: 3,
+      endColumn: 9,
+      description: "position in a multi-line value"
+    },
+    {
+      code: "a { margin: 1px\n    4foo; }",
+      message: messages.rejected("margin", "4foo"),
+      line: 2,
+      column: 5,
+      endLine: 2,
+      endColumn: 9,
+      description: "position after a single newline"
+    },
+    {
+      code: "a { height:\n    1px\n    calc(2); }",
+      message: messages.rejectedMath("height", "2"),
+      line: 3,
+      column: 10,
+      endLine: 3,
+      endColumn: 11,
+      description: "math expression in a multi-line value"
+    },
+    {
+      code: "a { color: null !important; }",
+      message: messages.rejected("color", "null"),
+      line: 1,
+      column: 12,
+      endLine: 1,
+      endColumn: 16,
+      description: "Sass keeps null declarations with !important"
+    },
+    {
+      code: "a { color: NULL; }",
+      message: messages.rejected("color", "NULL"),
+      line: 1,
+      column: 12,
+      endLine: 1,
+      endColumn: 16,
+      description: "Sass null is case-sensitive"
+    },
+    {
+      code: '@property --foo { syntax: "<color>"; inherits: false; initial-value: red; } a { --foo: null; }',
+      message: messages.rejected("--foo", "null", "<color>"),
+      line: 1,
+      column: 88,
+      endLine: 1,
+      endColumn: 92,
+      description: "null is a literal in a custom property"
+    },
     {
       code: "a { text-box-edge: text ex; }",
       message: messages.rejected("text-box-edge", "ex"),

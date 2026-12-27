@@ -252,7 +252,7 @@ const rule = (primary, secondaryOptions) => {
     root.walkDecls(decl => {
       let { prop } = decl;
       const { parent } = decl;
-      const value = getDeclarationValue(decl).replace(/\n\s+/, " "); // Strip multiline values.
+      const value = getDeclarationValue(decl);
 
       // Handle nested properties by reasigning `prop` to the compound property.
       if (
@@ -291,6 +291,14 @@ const rule = (primary, secondaryOptions) => {
       if (!isStandardSyntaxValue(value)) return;
 
       if (isCustomPropertyName(prop) && !typedCustomPropertyNames.has(prop))
+        return;
+
+      // Sass omits these declarations, except for custom properties.
+      if (
+        decl.value.trim() === "null" &&
+        !decl.important &&
+        !isCustomPropertyName(prop)
+      )
         return;
 
       if (isPropIgnored(prop, value)) return;
