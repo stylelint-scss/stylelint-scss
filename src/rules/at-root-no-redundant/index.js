@@ -58,9 +58,16 @@ function rule(actual) {
             return;
           }
 
-          node.after(node.toString().replace(/@at-root\s/, ""));
-          node.next().raws = node.raws;
-          node.remove();
+          // Move the nodes instead of printing and parsing them again, as the
+          // default stringifier prints `//` comments as `/* */` comments
+          const { params: rawSelector, ...raws } = node.raws;
+
+          node.replaceWith({
+            selector: node.params,
+            nodes: node.nodes,
+            raws: rawSelector ? { ...raws, selector: rawSelector } : raws,
+            source: node.source
+          });
         };
 
         utils.report({
