@@ -95,6 +95,54 @@ testRule({
       a {
         border: outset #f33;
       }
+      `,
+    },
+    {
+      code: `
+        p {
+          font-family: unquote(Helvetica), var(--font);
+        }
+      `,
+      description:
+        "does not accept strings without quotes before another function",
+      message: messages.rejected,
+      line: 3,
+      column: 24,
+      endLine: 3,
+      endColumn: 31,
+      fixed: `
+        p {
+          font-family: Helvetica, var(--font);
+        }
+      `
+    },
+    {
+      code: `
+        p {
+          font-family: unquote(Helvetica) unquote(Arial);
+        }
+      `,
+      description: "does not accept two unquoted strings in one value",
+      warnings: [
+        {
+          column: 24,
+          endColumn: 31,
+          endLine: 3,
+          line: 3,
+          message: messages.rejected
+        },
+        {
+          column: 43,
+          endColumn: 50,
+          endLine: 3,
+          line: 3,
+          message: messages.rejected
+        }
+      ],
+      fixed: `
+        p {
+          font-family: Helvetica Arial;
+        }
       `
     }
   ]
