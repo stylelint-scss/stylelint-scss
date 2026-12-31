@@ -95,7 +95,7 @@ testRule({
       a {
         border: outset #f33;
       }
-      `,
+      `
     },
     {
       code: `
