@@ -114,7 +114,7 @@ testRule({
       @else {
         $template: $area-row;
       }
-      `,
+      `
     },
     {
       code: `
