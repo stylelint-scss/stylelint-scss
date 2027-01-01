@@ -30,6 +30,48 @@ function separateEachParams(paramString) {
   return parts;
 }
 
+/**
+ * Remove the `as <alias>` part from @use params. Comments sitting between
+ * `as` and the alias are kept, as are comments anywhere else in the params.
+ *
+ * @param {string} params
+ * @param {string} alias
+ * @returns {string}
+ */
+function removeAlias(params, alias) {
+  const moduleString = params.match(/["'][^"']*["']/);
+  const moduleEnd = moduleString
+    ? moduleString.index + moduleString[0].length
+    : 0;
+
+  const head = params.slice(0, moduleEnd);
+  const rest = params.slice(moduleEnd);
+  const escapedAlias = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const aliasPattern = new RegExp(
+    `\s+as\b((?:\s|/\*[\s\S]*?\*/|//[^\n]*\n)*)${escapedAlias}\b`
+  );
+
+  return (
+    head +
+    rest.replace(aliasPattern, (_match, between, offset, string) => {
+      const comments = between.match(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g);
+      // Removing the match must not pull the rest of the statement into a
+      // line comment sitting before `as`.
+      const afterLineComment = /\/\/[^\n]*$/.test(string.slice(0, offset));
+
+      if (!comments) return afterLineComment ? "\n" : "";
+
+      const kept = comments.join(" ");
+
+      if (afterLineComment) return `\n ${kept}\n`;
+
+      return kept.startsWith("//") || kept.includes("\n//")
+        ? ` ${kept}\n`
+        : ` ${kept}`;
+    })
+  );
+}
+
 function rule(actual) {
   return (root, result) => {
     const validOptions = utils.validateOptions(result, ruleName, { actual });
@@ -43,9 +85,21 @@ function rule(actual) {
 
       if (parts && getDefaultNamespace(parts[0]) === parts[1]) {
         const fix = () => {
-          atRule.after(atRule.toString().replace(/\s*as\s* [^\s*]+\s*/, " "));
-          atRule.next().raws = atRule.raws;
-          atRule.remove();
+          const alias = parts[1].trim();
+
+          atRule.params = removeAlias(atRule.params, alias);
+
+          if (atRule.raws.params) {
+            atRule.raws.params.raw = removeAlias(atRule.raws.params.raw, alias);
+            atRule.raws.params.value = atRule.params;
+
+            if (atRule.raws.params.scss) {
+              atRule.raws.params.scss = removeAlias(
+                atRule.raws.params.scss,
+                alias
+              );
+            }
+          }
         };
 
         const matchedAlias = atRule.params.match(/as\s+\S+/);
