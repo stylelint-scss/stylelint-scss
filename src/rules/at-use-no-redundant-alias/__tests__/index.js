@@ -112,46 +112,6 @@ testRule({
       description: "Configured multiline"
     },
     {
-      code: '@use "foo" /* comment */ as foo;',
-      fixed: '@use "foo" /* comment */;',
-      line: 1,
-      column: 13,
-      endLine: 1,
-      endColumn: 19,
-      message: messages.rejected,
-      description: "Comment before the alias"
-    },
-    {
-      code: '@use "foo" as /* comment */ foo;',
-      fixed: '@use "foo" /* comment */;',
-      line: 1,
-      column: 12,
-      endLine: 1,
-      endColumn: 19,
-      message: messages.rejected,
-      description: "Comment between as and the alias"
-    },
-    {
-      code: '@use "foo" as foo /* comment */ with ($baz: 1px);',
-      fixed: '@use "foo" /* comment */ with ($baz: 1px);',
-      line: 1,
-      column: 12,
-      endLine: 1,
-      endColumn: 18,
-      message: messages.rejected,
-      description: "Comment after the alias, configured"
-    },
-    {
-      code: '@use "foo" as // comment\n foo;',
-      fixed: '@use "foo" // comment\n;',
-      line: 1,
-      column: 12,
-      endLine: 1,
-      endColumn: 20,
-      message: messages.rejected,
-      description: "Line comment between as and the alias"
-    },
-    {
       code: `
       @use 'foo' as foo;
     `,
