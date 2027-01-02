@@ -324,25 +324,51 @@ test("No comments; testing a dangerous case in function detection [`@media( ... 
   t.assert.strictEqual(comments.length, 0);
 });
 
-for (const [description, css, texts] of [
-  ["apostrophe in a string", `a { b: "it's"; } // x\n`, ["x"]],
-  ["escaped backslash in a string", `a { b: "\\\\"; } // x\n`, ["x"]],
-  ["//-comment ending with a paren at the end of the file", "// (x)", ["(x)"]],
-  ["//-comment ending with a quote at the end of the file", '// "x"', ['"x"']],
-  ["CSS comment without inner whitespace", "/*x*/", ["x"]],
-  [
-    "comments after a quoted url",
-    `a { b: url("a" /* don't */); } // x`,
-    ["don't", "x"]
-  ],
-  ["function inside url", "a { b: url(#{f($a)}//x); }", []]
-]) {
-  test(description, t => {
-    const comments = findCommentsInRaws(css);
+test("apostrophe in a string", t => {
+  const comments = findCommentsInRaws(`a { b: "it's"; } // x\n`);
 
-    t.assert.deepStrictEqual(
-      comments.map(comment => comment.text),
-      texts
-    );
-  });
-}
+  t.assert.strictEqual(comments.length, 1);
+  t.assert.strictEqual(comments[0].text, "x");
+});
+
+test("escaped backslash in a string", t => {
+  const comments = findCommentsInRaws(`a { b: "\\\\"; } // x\n`);
+
+  t.assert.strictEqual(comments.length, 1);
+  t.assert.strictEqual(comments[0].text, "x");
+});
+
+test("//-comment ending with a paren at the end of the file", t => {
+  const comments = findCommentsInRaws("// (x)");
+
+  t.assert.strictEqual(comments.length, 1);
+  t.assert.strictEqual(comments[0].text, "(x)");
+});
+
+test("//-comment ending with a quote at the end of the file", t => {
+  const comments = findCommentsInRaws('// "x"');
+
+  t.assert.strictEqual(comments.length, 1);
+  t.assert.strictEqual(comments[0].text, '"x"');
+});
+
+test("CSS comment without inner whitespace", t => {
+  const comments = findCommentsInRaws("/*x*/");
+
+  t.assert.strictEqual(comments.length, 1);
+  t.assert.strictEqual(comments[0].text, "x");
+});
+
+test("comments after a quoted url", t => {
+  const comments = findCommentsInRaws(`a { b: url("a" /* don't */); } // x`);
+
+  t.assert.strictEqual(comments.length, 2);
+  t.assert.strictEqual(comments[0].text, "don't");
+  t.assert.strictEqual(comments[1].text, "x");
+});
+
+test("function inside url", t => {
+  const comments = findCommentsInRaws("a { b: url(#{f($a)}//x); }");
+
+  t.assert.strictEqual(comments.length, 0);
+});
