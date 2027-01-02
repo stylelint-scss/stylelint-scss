@@ -16,6 +16,7 @@ const meta = {
   url: ruleUrl(ruleName)
 };
 
+/** @type {import('stylelint').RuleBase<true>} */
 function rule(primary) {
   return (root, result) => {
     const validOptions = utils.validateOptions(result, ruleName, {
@@ -43,6 +44,10 @@ rule.ruleName = ruleName;
 rule.messages = messages;
 rule.meta = meta;
 
+/**
+ * @param {import('postcss').Comment} comment
+ * @returns {boolean}
+ */
 function isEmptyComment(comment) {
   return comment.text === "";
 }

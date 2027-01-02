@@ -5,6 +5,7 @@ import stylelint from "stylelint";
 
 const { utils } = stylelint;
 
+/** @type {Array<string | RegExp>} */
 const sassAtRules = [
   "at-root",
   "content",
@@ -40,6 +41,7 @@ const meta = {
   url: ruleUrl(ruleName)
 };
 
+/** @type {import('stylelint').RuleBase<true, { ignoreAtRules?: string | RegExp | Array<string | RegExp> } | undefined>} */
 function rule(primaryOption, secondaryOptions) {
   return async (root, result) => {
     const validOptions = utils.validateOptions(

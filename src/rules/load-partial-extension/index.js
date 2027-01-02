@@ -38,9 +38,15 @@ const mediaQueryTypes = [
 const mediaQueryTypesRE = new RegExp(`(?:${mediaQueryTypes.join("|")})$`, "i");
 const hasArgumentsRegExp = /\([^)]+\)/;
 const loadAtRules = ["import", "use", "forward", "include"];
+
+/**
+ * @param {string} path
+ * @returns {string}
+ */
 const stripPath = path =>
   path.replace(/^\s*(["'])\s*/, "").replace(/\s*(["'])\s*$/, "");
 
+/** @type {import('stylelint').RuleBase<"always" | "never">} */
 function rule(expectation) {
   return (root, result) => {
     const validOptions = utils.validateOptions(result, ruleName, {

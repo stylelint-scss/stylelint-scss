@@ -17,6 +17,7 @@ const meta = {
   fixable: true
 };
 
+/** @type {import('stylelint').RuleBase<"always-intermediate" | "never-intermediate">} */
 function rule(expectation) {
   return (root, result) => {
     const validOptions = utils.validateOptions(result, ruleName, {

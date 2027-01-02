@@ -19,6 +19,7 @@ const meta = {
   fixable: true
 };
 
+/** @type {import('stylelint').RuleBase<"always-last-in-chain", { disableFix?: boolean } | undefined>} */
 function rule(expectation, options, context) {
   return (root, result) => {
     const validOptions = utils.validateOptions(

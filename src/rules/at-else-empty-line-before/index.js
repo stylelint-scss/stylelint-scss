@@ -16,6 +16,7 @@ const meta = {
   fixable: true
 };
 
+/** @type {import('stylelint').RuleBase<"never">} */
 function rule(expectation) {
   return (root, result) => {
     const validOptions = utils.validateOptions(result, ruleName, {

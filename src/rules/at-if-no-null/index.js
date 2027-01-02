@@ -21,6 +21,7 @@ const NOT_EQUALS_NULL = /!=\s*null(?![\w-])/;
 // `$x != null and $x > 1` guards the comparison that follows, so it is kept
 const NULL_GUARD = /!=\s*null\s+and(?![\w-])/;
 
+/** @type {import('stylelint').RuleBase<true>} */
 function rule(expectation) {
   return (root, result) => {
     const validOptions = utils.validateOptions(result, ruleName, {
@@ -36,7 +37,7 @@ function rule(expectation) {
       const condition =
         atrule.name === "if"
           ? atrule.params
-          : atrule.params.match(/^if(?![\w-])(.*)$/s)?.[1].trim();
+          : atrule.params.match(/^if(?![\w-])(.*)$/s)?.[1]?.trim();
 
       if (!condition || NULL_GUARD.test(condition)) {
         return;

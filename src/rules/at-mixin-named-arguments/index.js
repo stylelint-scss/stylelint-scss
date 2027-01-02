@@ -23,6 +23,7 @@ const meta = {
 const hasArgumentsRegExp = /\((.*)\)$/;
 const isScssVarRegExp = /^\$\S*/;
 
+/** @type {import('stylelint').RuleBase<"always" | "never", { ignore?: string | Array<string>, ignoreMixins?: string | RegExp | Array<string | RegExp> } | undefined>} */
 function rule(expectation, options) {
   return (root, result) => {
     const validOptions = utils.validateOptions(

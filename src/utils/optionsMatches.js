@@ -4,7 +4,7 @@ import matchesStringOrRegExp from "./matchesStringOrRegExp.js";
  * Check if an options object's propertyName contains a user-defined string or
  * regex that matches the passed in input.
  *
- * @param {{ [x: string]: any; }} options
+ * @param {{ [x: string]: any; } | undefined} options
  * @param {string} propertyName
  * @param {unknown} input
  *
