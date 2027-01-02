@@ -48,7 +48,7 @@ function removeAlias(params, alias) {
   const rest = params.slice(moduleEnd);
   const escapedAlias = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const aliasPattern = new RegExp(
-    `\s+as\b((?:\s|/\*[\s\S]*?\*/|//[^\n]*\n)*)${escapedAlias}\b`
+    String.raw`\s+as\b((?:\s|/\*[\s\S]*?\*/|//[^\n]*\n)*)${escapedAlias}\b`
   );
 
   return (
