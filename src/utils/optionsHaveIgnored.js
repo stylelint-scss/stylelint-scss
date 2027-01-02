@@ -5,8 +5,8 @@
  *
  * @param {{ ignore?: Array<string> }} options
  * @param {string} ignoredName
- * @return {boolean}
+ * @returns {boolean}
  */
 export default function optionsHaveIgnored(options, ignoredName) {
-  return options && options.ignore && options.ignore.includes(ignoredName);
+  return Boolean(options?.ignore?.includes(ignoredName));
 }

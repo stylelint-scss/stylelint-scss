@@ -1,7 +1,7 @@
 /**
  * Unite two or more sets
  *
- * @param {Iterable<string>[]} args
+ * @param {Array<Iterable<string>>} args
  * @see {@link https://github.com/microsoft/TypeScript/issues/57228|GitHub}
  */
 export default function uniteSets(...args) {

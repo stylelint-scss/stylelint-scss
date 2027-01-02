@@ -1,8 +1,10 @@
+import atRuleParamIndex from "../../utils/atRuleParamIndex.js";
 import declarationValueIndex from "../../utils/declarationValueIndex.js";
 import isSingleLineString from "../../utils/isSingleLineString.js";
 import namespace from "../../utils/namespace.js";
 import ruleUrl from "../../utils/ruleUrl.js";
 import stylelint from "stylelint";
+import valueParser from "postcss-value-parser";
 import whitespaceChecker from "../../utils/whitespaceChecker.js";
 
 const { utils } = stylelint;
@@ -49,6 +51,76 @@ function rule(expectation) {
 rule.ruleName = ruleName;
 rule.messages = messages;
 rule.meta = meta;
+
+/**
+ * @param {Array<import("postcss-value-parser").Node>} nodes
+ * @returns {Array<Array<import("postcss-value-parser").Node>>}
+ */
+function splitArguments(nodes) {
+  /** @type {Array<Array<import("postcss-value-parser").Node>>} */
+  const groups = [];
+  /** @type {Array<import("postcss-value-parser").Node>} */
+  let group = [];
+
+  for (const node of nodes) {
+    if (node.type === "div" && node.value === ",") {
+      groups.push(group);
+      group = [];
+    } else {
+      group.push(node);
+    }
+  }
+
+  groups.push(group);
+
+  return groups;
+}
+
+/**
+ * Find named arguments in an at-rule's function-like parameters.
+ *
+ * @param {string} params
+ * @returns {Array<{colonIndex: number, beforeLength: number, afterLength: number, value: string}>}
+ */
+function findNamedArguments(params) {
+  const functionNode = valueParser(params).nodes.find(
+    node => node.type === "function"
+  );
+
+  if (!functionNode || !("nodes" in functionNode)) {
+    return [];
+  }
+
+  const args = [];
+
+  for (const nodes of splitArguments(functionNode.nodes)) {
+    const [nameNode, colonNode] = nodes;
+
+    if (
+      !nameNode ||
+      nameNode.type !== "word" ||
+      !nameNode.value.startsWith("$") ||
+      !colonNode ||
+      colonNode.type !== "div" ||
+      colonNode.value !== ":"
+    ) {
+      continue;
+    }
+
+    const beforeLength = colonNode.before?.length ?? 0;
+    const afterLength = colonNode.after?.length ?? 0;
+    const valueEndIndex = nodes[nodes.length - 1].sourceEndIndex;
+
+    args.push({
+      colonIndex: colonNode.sourceIndex + beforeLength,
+      beforeLength,
+      afterLength,
+      value: params.slice(colonNode.sourceEndIndex, valueEndIndex)
+    });
+  }
+
+  return args;
+}
 
 export function variableColonSpaceChecker({
   locationChecker,
@@ -113,6 +185,75 @@ export function variableColonSpaceChecker({
         }
       });
       break;
+    }
+  });
+
+  root.walkAtRules("include", atRule => {
+    const baseIndex = atRuleParamIndex(atRule);
+    const argumentCount = findNamedArguments(atRule.params).length;
+
+    for (
+      let argumentIndex = 0;
+      argumentIndex < argumentCount;
+      argumentIndex++
+    ) {
+      const argument = findNamedArguments(atRule.params)[argumentIndex];
+
+      if (!argument) {
+        continue;
+      }
+
+      locationChecker({
+        source: atRule.params,
+        index: argument.colonIndex,
+        lineCheckStr: argument.value,
+        err: message => {
+          const fix = () => {
+            const currentArgument = findNamedArguments(atRule.params)[
+              argumentIndex
+            ];
+
+            if (!currentArgument) {
+              return;
+            }
+
+            const params = atRule.params;
+            const colonIndex = currentArgument.colonIndex;
+
+            if (position === "before") {
+              const replacement = expectation === "never" ? "" : " ";
+              const start = colonIndex - currentArgument.beforeLength;
+
+              atRule.params =
+                params.slice(0, start) + replacement + params.slice(colonIndex);
+            } else {
+              if (
+                expectation === "always-single-line" &&
+                !isSingleLineString(currentArgument.value)
+              ) {
+                return;
+              }
+
+              const replacement = expectation === "never" ? "" : " ";
+              const start = colonIndex + 1;
+              const end = start + currentArgument.afterLength;
+
+              atRule.params =
+                params.slice(0, start) + replacement + params.slice(end);
+            }
+          };
+
+          utils.report({
+            message,
+            node: atRule,
+            index: baseIndex + argument.colonIndex,
+            endIndex: baseIndex + argument.colonIndex,
+            result,
+            ruleName: checkedRuleName,
+            fix
+          });
+        }
+      });
     }
   });
 }

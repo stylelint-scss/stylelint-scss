@@ -170,15 +170,14 @@ export function calculationOperatorSpaceChecker({ root, result, checker }) {
    *
    * @param {string} string
    * @param {number} [startIndex]
-   * @return {Array<OperatorSource>} the operators of each Sass interpolation occurrence
+   * @returns {Array<OperatorSource>} the operators of each Sass interpolation occurrence
    */
-  function findInterpolation(string, startIndex) {
+  function findInterpolation(string, startIndex = 0) {
     const interpolationRegex = /#\{(.*?)\}/g;
     const results = [];
     // Searching for interpolation
     let match = interpolationRegex.exec(string);
 
-    startIndex = !isNaN(startIndex) ? Number(startIndex) : 0;
     while (match !== null) {
       results.push({
         source: match[0],
@@ -320,17 +319,12 @@ export function calculationOperatorSpaceChecker({ root, result, checker }) {
 
   // Checking interpolation inside comments
   // We have to give up on PostCSS here because it skips some inline comments
-  for (const comment of findCommentsInRaws(root.source.input.css)) {
+  for (const comment of findCommentsInRaws(root.source?.input.css ?? "")) {
     if (comment.type !== "css") {
       continue;
     }
 
-    const startIndex =
-      comment.source.start +
-      comment.raws.startToken.length +
-      comment.raws.left.length;
-
-    checkOperators(findInterpolation(comment.text), root, startIndex);
+    checkOperators(findInterpolation(comment.raw), root, comment.source.start);
   }
 }
 

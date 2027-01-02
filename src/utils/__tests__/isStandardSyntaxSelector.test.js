@@ -61,7 +61,6 @@ describe("isStandardSyntaxSelector", () => {
     t.assert.ok(!isStandardSyntaxSelector(".foo().bar"));
     t.assert.ok(!isStandardSyntaxSelector(".foo(@a, @b).bar"));
     t.assert.ok(!isStandardSyntaxSelector(".foo()#bar"));
-    t.assert.ok(!isStandardSyntaxSelector(".foo()#bar"));
     t.assert.ok(!isStandardSyntaxSelector(".foo() bar"));
     t.assert.ok(!isStandardSyntaxSelector(".foo() + bar"));
     t.assert.ok(!isStandardSyntaxSelector(".foo() > bar"));

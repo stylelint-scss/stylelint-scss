@@ -1,13 +1,14 @@
 import { isRegExp, isString } from "../../utils/validateTypes.js";
 import hasNestedSibling from "../../utils/hasNestedSibling.js";
-import isType from "../../utils/isType.js";
 import namespace from "../../utils/namespace.js";
 import optionsMatches from "../../utils/optionsMatches.js";
 import parseSelector from "../../utils/parseSelector.js";
 import ruleUrl from "../../utils/ruleUrl.js";
+import selectorParser from "postcss-selector-parser";
 import stylelint from "stylelint";
 
 const { utils } = stylelint;
+const { isCombinator, isPseudo, isRoot, isTag } = selectorParser;
 
 const ruleName = namespace("selector-no-redundant-nesting-selector");
 
@@ -53,29 +54,26 @@ function rule(actual, options) {
           }
 
           const next = node.next();
+          const list = node.parent?.parent;
 
-          if (!next && node.parent.parent.nodes.length > 1) {
+          if (!next && list && (list.nodes.length > 1 || isPseudo(list))) {
             return;
           }
 
-          if (!next && node.parent.parent.type === "pseudo") {
+          if (next && !isCombinator(next)) {
             return;
           }
 
-          if (next && next.type !== "combinator") {
-            return;
-          }
-
-          const nextNext = next ? next.next() : null;
+          const nextNext = next?.next();
 
           if (
-            (isType(nextNext, "tag") &&
+            (isTag(nextNext) &&
               optionsMatches(
                 options,
                 "ignoreKeywords",
                 nextNext.value.trim()
               )) ||
-            isType(nextNext, "combinator")
+            isCombinator(nextNext)
           ) {
             return;
           }
@@ -101,7 +99,7 @@ function rule(actual, options) {
 function hasOtherNesting(node) {
   let selector = node.parent;
 
-  while (selector.parent && selector.parent.type !== "root") {
+  while (selector.parent && !isRoot(selector.parent)) {
     selector = selector.parent;
   }
 

@@ -4,7 +4,7 @@ const revision = "master";
  * Get the specified rule's URL.
  *
  * @param {string} ruleName
- * @return {string}
+ * @returns {string}
  */
 export default function ruleUrl(ruleName) {
   let name = ruleName;

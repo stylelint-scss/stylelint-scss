@@ -5,7 +5,7 @@
  * @see https://sass-lang.com/documentation/at-rules/function
  *
  * @param {import('postcss').Root} root
- * @return {(name: string) => boolean} Whether `name` is a local function
+ * @returns {(name: string) => boolean} Whether `name` is a local function
  */
 export default function getLocalFunctionMatcher(root) {
   const names = new Set();

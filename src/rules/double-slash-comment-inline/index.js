@@ -67,7 +67,7 @@ function rule(expectation, options) {
           return;
         }
 
-        const isInline = comment.inlineAfter || comment.inlineBefore;
+        const isInline = comment.inlineAfter;
         let message;
 
         if (isInline && expectation === "never") {

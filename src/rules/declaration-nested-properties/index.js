@@ -77,13 +77,10 @@ function rule(primary, secondaryOptions) {
 
             const propNamespace = namespaceMatch[1];
 
-            if (!warningCandidates.has(propNamespace)) {
-              warningCandidates.set(propNamespace, []);
-            }
+            const candidates = warningCandidates.get(propNamespace) ?? [];
 
-            warningCandidates
-              .get(propNamespace)
-              .push({ node: child, nested: false });
+            candidates.push({ node: child, nested: false });
+            warningCandidates.set(propNamespace, candidates);
 
             return;
           }
@@ -99,14 +96,10 @@ function rule(primary, secondaryOptions) {
 
           const propNamespace = parsedProp.propName.value;
 
-          if (!warningCandidates.has(propNamespace)) {
-            warningCandidates.set(propNamespace, []);
-          }
+          const candidates = warningCandidates.get(propNamespace) ?? [];
 
-          warningCandidates.get(propNamespace).push({
-            node: child,
-            nested: true
-          });
+          candidates.push({ node: child, nested: true });
+          warningCandidates.set(propNamespace, candidates);
         });
 
         for (const [namespaceName, candidates] of warningCandidates) {

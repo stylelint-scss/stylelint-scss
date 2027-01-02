@@ -96,6 +96,10 @@ testRule({
 
   accept: [
     {
+      code: `a {b: c;$var: 1}`,
+      description: "never. No whitespace before $var."
+    },
+    {
       code: `a {
       $var1: 100px;
     }`,

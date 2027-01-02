@@ -5,7 +5,7 @@
  * on its own as a simple selector (e.g. `& .child`)
  *
  * @param {string} selector
- * @return {boolean} If `true`, the selector has an interpolating ampersand
+ * @returns {boolean} If `true`, the selector has an interpolating ampersand
  */
 export default function hasInterpolatingAmpersand(selector) {
   for (let i = 0; i < selector.length; i++) {

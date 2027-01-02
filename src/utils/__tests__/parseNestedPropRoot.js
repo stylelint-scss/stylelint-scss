@@ -260,3 +260,9 @@ test("`'input: prop'` (a '-string)", t => {
 
   t.assert.strictEqual(result, null);
 });
+
+test('`[data-x="}}"]` (unbalanced braces in a string)', t => {
+  const result = parseNestedPropRoot('[data-x="}}"]');
+
+  t.assert.strictEqual(result, null);
+});

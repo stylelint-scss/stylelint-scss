@@ -42,7 +42,9 @@ function rule(primary) {
     });
 
     root.walkDecls(decl => {
-      valueParser(decl.value).walk(node => {
+      const parsedValue = valueParser(decl.value);
+
+      parsedValue.walk((node, nodeIndex, nodes) => {
         // Verify that we're only looking at functions.
         if (
           node.type !== "function" ||
@@ -63,7 +65,13 @@ function rule(primary) {
 
         if (firstNode.type === "string" || vars[firstNode.value] === "string") {
           const fix = () => {
-            decl.value = decl.value.replace(/quote\((.*)\)/, "$1");
+            nodes[nodeIndex] = {
+              type: "word",
+              value: `${node.before}${valueParser.stringify(node.nodes)}${node.after}`,
+              sourceIndex: node.sourceIndex,
+              sourceEndIndex: node.sourceEndIndex
+            };
+            decl.value = valueParser.stringify(parsedValue.nodes);
           };
 
           const index = declarationValueIndex(decl) + node.sourceIndex;

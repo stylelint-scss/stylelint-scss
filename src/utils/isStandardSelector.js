@@ -5,7 +5,7 @@ import isStandardSyntaxSelector from "./isStandardSyntaxSelector.js";
  * Check whether a selector is standard
  *
  * @param {string} selector
- * @return {boolean} If `true`, the selector is standard
+ * @returns {boolean} If `true`, the selector is standard
  */
 export default function isStandardSelector(selector) {
   const standardSyntaxSelector = isStandardSyntaxSelector(selector);
