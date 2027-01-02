@@ -8,6 +8,7 @@ test("not empty", t => {
   t.assert.ok(ruleEntries.length > 0);
 });
 
+// eslint-disable-next-line no-restricted-syntax -- covers every rule
 for (const [ruleName, rulePromise] of ruleEntries) {
   const rule = await rulePromise;
 

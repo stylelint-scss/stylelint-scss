@@ -168,6 +168,7 @@ const alwaysRejectCases = [
 ];
 
 // Run tests for each syntax variant
+// eslint-disable-next-line no-restricted-syntax -- same cases for each syntax
 for (const { syntaxLabel, ...options } of syntaxVariants) {
   testRule({
     ruleName,
@@ -313,6 +314,7 @@ const alwaysExceptRejectCases = [
   }
 ];
 
+// eslint-disable-next-line no-restricted-syntax -- same cases for each syntax
 for (const { syntaxLabel, ...options } of syntaxVariants) {
   testRule({
     ruleName,
@@ -443,6 +445,7 @@ const neverRejectCases = [
   }
 ];
 
+// eslint-disable-next-line no-restricted-syntax -- same cases for each syntax
 for (const { syntaxLabel, ...options } of syntaxVariants) {
   testRule({
     ruleName,
