@@ -17,6 +17,7 @@ const meta = {
   url: ruleUrl(ruleName)
 };
 
+/** @type {import('stylelint').RuleBase<string | RegExp, { ignore?: string | Array<string> } | undefined>} */
 function rule(pattern, options) {
   return (root, result) => {
     const validOptions = utils.validateOptions(
@@ -51,8 +52,8 @@ function rule(pattern, options) {
       // If local or global variables need to be ignored
       if (
         (optionsHaveIgnored(options, "global") &&
-          decl.parent.type === "root") ||
-        (optionsHaveIgnored(options, "local") && decl.parent.type !== "root")
+          decl.parent?.type === "root") ||
+        (optionsHaveIgnored(options, "local") && decl.parent?.type !== "root")
       ) {
         return;
       }

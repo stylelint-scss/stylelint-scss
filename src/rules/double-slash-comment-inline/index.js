@@ -20,6 +20,7 @@ const meta = {
 
 const stylelintCommandPrefix = "stylelint-";
 
+/** @type {import('stylelint').RuleBase<"always" | "never", { ignore?: string | Array<string> } | undefined>} */
 function rule(expectation, options) {
   return (root, result) => {
     const validOptions = utils.validateOptions(
@@ -44,8 +45,12 @@ function rule(expectation, options) {
 
     eachRoot(root, checkRoot);
 
+    /**
+     * @param {import('postcss').Root} innerRoot
+     * @returns {void}
+     */
     function checkRoot(innerRoot) {
-      const rootString = innerRoot.source.input.css;
+      const rootString = innerRoot.source?.input.css ?? "";
 
       if (rootString.trim() === "") {
         return;

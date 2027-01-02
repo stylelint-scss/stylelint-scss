@@ -41,6 +41,16 @@ export function isDeclaration(node) {
 }
 
 /**
+ * Check whether a node is a nested property with a value, e.g. `font: 1px { family: a }`
+ *
+ * @param {Node} node
+ * @returns {node is Declaration & { isNested: true }}
+ */
+export function isNestedDeclaration(node) {
+  return isDeclaration(node) && "isNested" in node && Boolean(node.isNested);
+}
+
+/**
  * @param {Node} node
  * @returns {node is Document}
  */

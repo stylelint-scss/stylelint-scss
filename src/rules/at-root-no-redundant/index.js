@@ -1,3 +1,4 @@
+import { isAtRule } from "../../utils/typeGuards.js";
 import namespace from "../../utils/namespace.js";
 import ruleUrl from "../../utils/ruleUrl.js";
 import stylelint from "stylelint";
@@ -6,11 +7,15 @@ const { utils } = stylelint;
 
 const ruleName = namespace("at-root-no-redundant");
 
+/**
+ * @param {import('postcss').Node} node
+ * @returns {boolean}
+ */
 function isWithinKeyframes(node) {
   let parent = node.parent;
 
   while (parent) {
-    if (parent.type === "atrule" && parent.name === "keyframes") {
+    if (isAtRule(parent) && parent.name === "keyframes") {
       return true;
     }
 
@@ -29,6 +34,7 @@ const meta = {
   fixable: true
 };
 
+/** @type {import('stylelint').RuleBase<true>} */
 function rule(actual) {
   return (root, result) => {
     const validOptions = utils.validateOptions(result, ruleName, {
@@ -41,7 +47,7 @@ function rule(actual) {
 
     root.walkAtRules("at-root", node => {
       if (
-        node.parent.type === "root" ||
+        node.parent?.type === "root" ||
         node.params
           .split(",")
           .every(elem => elem.replace(/#\{.*\}/g, "").includes("&")) ||

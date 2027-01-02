@@ -1,9 +1,13 @@
+import {
+  isAtRule,
+  isNestedDeclaration,
+  isRule
+} from "../../utils/typeGuards.js";
 import { isBoolean, isRegExp, isString } from "../../utils/validateTypes.js";
 import hasInterpolation from "../../utils/hasInterpolation.js";
 import { isCustomPropertyName } from "../../utils/isCustomPropertyName.js";
 import isStandardSyntaxDeclaration from "../../utils/isStandardSyntaxDeclaration.js";
 import isStandardSyntaxProperty from "../../utils/isStandardSyntaxProperty.js";
-import isType from "../../utils/isType.js";
 import namespace from "../../utils/namespace.js";
 import optionsMatches from "../../utils/optionsMatches.js";
 import { all as properties } from "known-css-properties";
@@ -14,8 +18,12 @@ const { utils } = stylelint;
 
 const ruleName = namespace("property-no-unknown");
 
+/**
+ * @param {string} node
+ * @returns {string}
+ */
 function vendorPrefix(node) {
-  const match = node.match(/^(-\w+-)/);
+  const match = node.match(/^-\w+-/);
 
   if (match) {
     return match[0] || "";
@@ -32,6 +40,7 @@ const meta = {
   url: ruleUrl(ruleName)
 };
 
+/** @type {import('stylelint').RuleBase<true, { ignoreProperties?: string | RegExp | Array<string | RegExp>, checkPrefixed?: boolean, ignoreSelectors?: string | RegExp | Array<string | RegExp>, ignoreAtRules?: string | RegExp | Array<string | RegExp> } | undefined>} */
 function rule(primary, secondaryOptions) {
   const allValidProperties = new Set(properties);
 
@@ -79,7 +88,7 @@ function rule(primary, secondaryOptions) {
 
       if (
         parent &&
-        isType(parent, "rule") &&
+        isRule(parent) &&
         optionsMatches(secondaryOptions, "ignoreSelectors", parent.selector)
       ) {
         return;
@@ -89,7 +98,7 @@ function rule(primary, secondaryOptions) {
 
       while (node && node.type !== "root") {
         if (
-          isType(node, "atrule") &&
+          isAtRule(node) &&
           optionsMatches(secondaryOptions, "ignoreAtRules", node.name)
         ) {
           return;
@@ -99,13 +108,14 @@ function rule(primary, secondaryOptions) {
       }
 
       // Nested properties
+      /** @type {import('postcss').Node | undefined} */
       let pointer = parent;
 
       while (
         pointer &&
-        isType(pointer, "rule") &&
+        isRule(pointer) &&
         pointer.selector &&
-        pointer.selector[pointer.selector.length - 1] === ":" &&
+        pointer.selector.at(-1) === ":" &&
         pointer.selector.substring(0, 2) !== "--"
       ) {
         prop = `${pointer.selector.replace(":", "")}-${prop}`;
@@ -113,12 +123,7 @@ function rule(primary, secondaryOptions) {
       }
 
       // Support `nested-property:value { property: value};
-      while (
-        pointer &&
-        isType(pointer, "decl") &&
-        pointer.isNested &&
-        pointer.prop
-      ) {
+      while (pointer && isNestedDeclaration(pointer) && pointer.prop) {
         prop = `${pointer.prop}-${prop}`;
         pointer = pointer.parent;
       }

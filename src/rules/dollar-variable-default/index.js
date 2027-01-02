@@ -15,6 +15,7 @@ const meta = {
   url: ruleUrl(ruleName)
 };
 
+/** @type {import('stylelint').RuleBase<true, { ignore?: string | Array<string> } | undefined>} */
 function rule(primaryOption, secondaryOptions) {
   return (root, result) => {
     const validOptions = utils.validateOptions(
@@ -45,7 +46,7 @@ function rule(primaryOption, secondaryOptions) {
       // "ignore" options
       if (
         optionsHaveIgnored(secondaryOptions, "local") &&
-        decl.parent.type !== "root"
+        decl.parent?.type !== "root"
       ) {
         return;
       }
