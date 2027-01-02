@@ -92,7 +92,7 @@ export default function whitespaceChecker(
   /**
    * @param {string} source
    * @param {number} index
-   * @return {boolean}
+   * @returns {boolean}
    */
   function hasTargetAfter(source, index) {
     if (targetWhitespace === "newline") {

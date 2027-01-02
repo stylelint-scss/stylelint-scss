@@ -1,5 +1,6 @@
 import { isBoolean, isString } from "../../utils/validateTypes.js";
 import namespace from "../../utils/namespace.js";
+import optionsMatches from "../../utils/optionsMatches.js";
 import ruleUrl from "../../utils/ruleUrl.js";
 import stylelint from "stylelint";
 
@@ -136,20 +137,18 @@ function rule(value, secondaryOptions) {
       const isVar = decl.prop[0] === "$";
       const isInsideIgnoredAtRule =
         decl.parent.type === "atrule" &&
-        secondaryOptions &&
-        secondaryOptions.ignoreInside &&
-        secondaryOptions.ignoreInside === "at-rule";
+        optionsMatches(secondaryOptions, "ignoreInside", "at-rule");
       const isInsideIgnoredNestedAtRule =
         decl.parent.type === "atrule" &&
         decl.parent.parent.type !== "root" &&
-        secondaryOptions &&
-        secondaryOptions.ignoreInside &&
-        secondaryOptions.ignoreInside === "nested-at-rule";
+        optionsMatches(secondaryOptions, "ignoreInside", "nested-at-rule");
       const isInsideIgnoredSpecifiedAtRule =
         decl.parent.type === "atrule" &&
-        secondaryOptions &&
-        secondaryOptions.ignoreInsideAtRules &&
-        secondaryOptions.ignoreInsideAtRules.includes(decl.parent.name);
+        optionsMatches(
+          secondaryOptions,
+          "ignoreInsideAtRules",
+          decl.parent.name
+        );
 
       if (
         !isVar ||

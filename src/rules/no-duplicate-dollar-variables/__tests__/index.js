@@ -1217,3 +1217,104 @@ testRule({
     }
   ]
 });
+
+testRule({
+  ruleName,
+  config: [true, { ignoreInside: ["at-rule"] }],
+  customSyntax: "postcss-scss",
+
+  accept: [
+    {
+      code: `
+      $a: 1;
+      @mixin b {
+        $a: 2;
+      }
+    `,
+      description: "Duplicate inside an at-rule, with an array option."
+    }
+  ],
+
+  reject: [
+    {
+      code: `
+      $a: 1;
+      .b {
+        $a: 2;
+      }
+    `,
+      line: 4,
+      column: 9,
+      message: messages.rejected("$a"),
+      description: "Duplicate inside a rule, with an array option."
+    }
+  ]
+});
+
+testRule({
+  ruleName,
+  config: [true, { ignoreInside: ["nested-at-rule"] }],
+  customSyntax: "postcss-scss",
+
+  accept: [
+    {
+      code: `
+      $a: 1;
+      .b {
+        @mixin c {
+          $a: 2;
+        }
+      }
+    `,
+      description: "Duplicate inside a nested at-rule, with an array option."
+    }
+  ],
+
+  reject: [
+    {
+      code: `
+      $a: 1;
+      @mixin b {
+        $a: 2;
+      }
+    `,
+      line: 4,
+      column: 9,
+      message: messages.rejected("$a"),
+      description: "Duplicate inside a root at-rule, with an array option."
+    }
+  ]
+});
+
+testRule({
+  ruleName,
+  config: [true, { ignoreInsideAtRules: "mixin" }],
+  customSyntax: "postcss-scss",
+
+  accept: [
+    {
+      code: `
+      $a: 1;
+      @mixin b {
+        $a: 2;
+      }
+    `,
+      description: "Duplicate inside the at-rule given as a single string."
+    }
+  ],
+
+  reject: [
+    {
+      code: `
+      $a: 1;
+      @if $b {
+        $a: 2;
+      }
+    `,
+      line: 4,
+      column: 9,
+      message: messages.rejected("$a"),
+      description: "Duplicate inside another at-rule, with a single string."
+    }
+  ]
+});

@@ -3,7 +3,7 @@
  *
  * @param  {{ type: string } | null | undefined} node
  * @param  {string} type
- * @return {boolean}
+ * @returns {boolean}
  */
 export default function isType(node, type) {
   return node?.type === type;

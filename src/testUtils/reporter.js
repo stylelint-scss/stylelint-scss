@@ -24,9 +24,9 @@ const FRAMES_SHOWN = 3;
  * @returns {AsyncGenerator<string>}
  */
 export default async function* reporter(source) {
-  /** @type {string[]} */
+  /** @type {Array<string>} */
   const names = [];
-  /** @type {string[]} */
+  /** @type {Array<string>} */
   const failures = [];
 
   for await (const { type, data } of source) {
@@ -89,7 +89,7 @@ export default async function* reporter(source) {
 /**
  * Prints the failures and empties the list.
  *
- * @param {string[]} failures
+ * @param {Array<string>} failures
  * @returns {Generator<string>}
  */
 function* flush(failures) {

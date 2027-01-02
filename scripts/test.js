@@ -30,7 +30,7 @@ if (coverage) mkdirSync(COVERAGE_DIRECTORY, { recursive: true });
  * Node.js 20's `node --test` doesn't support globs.
  * Once it's dropped, use one instead and consider moving the rest of this script to `package.json`.
  *
- * @returns {string[]}
+ * @returns {Array<string>}
  */
 function findTestFiles() {
   return readdirSync("src", { recursive: true, encoding: "utf8" })

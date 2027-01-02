@@ -170,7 +170,7 @@ export function calculationOperatorSpaceChecker({ root, result, checker }) {
    *
    * @param {string} string
    * @param {number} [startIndex]
-   * @return {Array<OperatorSource>} the operators of each Sass interpolation occurrence
+   * @returns {Array<OperatorSource>} the operators of each Sass interpolation occurrence
    */
   function findInterpolation(string, startIndex = 0) {
     const interpolationRegex = /#\{(.*?)\}/g;

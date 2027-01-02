@@ -53,13 +53,13 @@ rule.messages = messages;
 rule.meta = meta;
 
 /**
- * @param {import("postcss-value-parser").Node[]} nodes
- * @returns {import("postcss-value-parser").Node[][]}
+ * @param {Array<import("postcss-value-parser").Node>} nodes
+ * @returns {Array<Array<import("postcss-value-parser").Node>>}
  */
 function splitArguments(nodes) {
-  /** @type {import("postcss-value-parser").Node[][]} */
+  /** @type {Array<Array<import("postcss-value-parser").Node>>} */
   const groups = [];
-  /** @type {import("postcss-value-parser").Node[]} */
+  /** @type {Array<import("postcss-value-parser").Node>} */
   let group = [];
 
   for (const node of nodes) {
