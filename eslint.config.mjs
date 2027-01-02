@@ -20,7 +20,15 @@ export default [
       "node-test/no-commented-tests": "error",
       "node-test/no-done-callback": "error",
       "node-test/no-skip-without-reason": "error",
-      "node-test/no-sleep-in-test": "error"
+      "node-test/no-sleep-in-test": "error",
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            ":matches([type=/^For/], [callee.property.name='forEach']):has(CallExpression[callee.name=/^(test|it|describe|testRule)$/])",
+          message: "Write each test out in full instead of using a loop."
+        }
+      ]
     }
   },
   {
