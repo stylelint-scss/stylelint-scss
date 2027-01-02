@@ -7,8 +7,10 @@
     "moduleResolution": "nodenext",
     "target": "es2023",
     "lib": ["es2023"],
-    "strict": false,
-    "strictNullChecks": true,
+    "strict": true,
+    "noImplicitAny": false,
+    "noImplicitReturns": true,
+    "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
     "types": ["node"]
   },

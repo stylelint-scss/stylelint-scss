@@ -69,8 +69,10 @@ function rule(expectation) {
             return;
           }
 
+          const [url = ""] = loadCssArguments[0].split(",", 1);
+
           name = "meta.load-css";
-          paths = [loadCssArguments[0].split(",", 1)[0].replace(/[()]/g, "")];
+          paths = [url.replace(/[()]/g, "")];
         } else if (atRule.name === "include") {
           return;
         }

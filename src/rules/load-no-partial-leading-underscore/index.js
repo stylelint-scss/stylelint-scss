@@ -83,9 +83,9 @@ function rule(actual) {
           const args = hasArgumentsRegExp.exec(atrule.params);
 
           if (args) {
-            const arg = args[0].split(",");
+            const [url = ""] = args[0].split(",", 1);
 
-            checkPathForUnderscore(arg[0].replace(/[()]/g, ""), atrule);
+            checkPathForUnderscore(url.replace(/[()]/g, ""), atrule);
           }
         }
       }

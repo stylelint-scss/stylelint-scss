@@ -13,7 +13,7 @@ export default function getLocalFunctionMatcher(root) {
   root.walkAtRules(/^function$/i, atRule => {
     const matched = atRule.params.match(/^\s*([^\s(]+)/);
 
-    if (matched) {
+    if (matched?.[1]) {
       names.add(matched[1].replace(/_/g, "-"));
     }
   });

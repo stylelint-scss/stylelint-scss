@@ -54,15 +54,15 @@ function rule(primary) {
           return;
         }
 
+        const [firstNode] = node.nodes;
+
         // Verify we're only looking at unquote() calls with an argument.
-        if (node.value !== "unquote" || node.nodes.length === 0) {
+        if (node.value !== "unquote" || !firstNode) {
           return;
         }
 
         // Report error if first character is a quote.
         // postcss-value-parser represents quoted strings as type 'string' (as opposed to word)
-        const [firstNode] = node.nodes;
-
         if (
           (firstNode.type !== "string" && firstNode.value[0] !== "$") ||
           vars[firstNode.value] === "word"

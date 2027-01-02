@@ -54,15 +54,15 @@ function rule(primary) {
           return;
         }
 
+        const [firstNode] = node.nodes;
+
         // Verify we're only looking at quote() calls with an argument.
-        if (node.value !== "quote" || node.nodes.length === 0) {
+        if (node.value !== "quote" || !firstNode) {
           return;
         }
 
         // Report error if first character is a quote.
         // postcss-value-parser represents quoted strings as type 'string' (as opposed to word)
-        const [firstNode] = node.nodes;
-
         if (firstNode.type === "string" || vars[firstNode.value] === "string") {
           const fix = () => {
             nodes[nodeIndex] = {

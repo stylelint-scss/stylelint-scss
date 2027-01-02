@@ -582,9 +582,8 @@ function hasSassMathOperator(value) {
       )
         return;
 
-      const tokens = node.tokens();
-      const start = tokens[0][2];
-      const end = tokens[tokens.length - 1][3] + 1;
+      const start = node.name[2];
+      const end = (node.tokens().at(-1) ?? node.name)[3] + 1;
 
       outsideMathFunctions =
         outsideMathFunctions.slice(0, start) +
@@ -609,7 +608,7 @@ function containsCalcSizeWithSizeKeyword(componentValues) {
 
   walk(componentValues, ({ node }) => {
     if (!isFunctionNode(node) || node.getName().toLowerCase() !== "calc-size")
-      return;
+      return true;
 
     contains = node
       .tokens()
@@ -619,7 +618,7 @@ function containsCalcSizeWithSizeKeyword(componentValues) {
           token[4]?.value.toLowerCase() === "size"
       );
 
-    if (contains) return false; // halt
+    return !contains; // halt when found
   });
 
   return contains;

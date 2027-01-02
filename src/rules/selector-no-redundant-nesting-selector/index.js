@@ -106,11 +106,9 @@ function hasOtherNesting(node) {
   let found = false;
 
   selector.walkNesting(nesting => {
-    if (nesting !== node) {
-      found = true;
+    found = nesting !== node;
 
-      return false;
-    }
+    return !found;
   });
 
   return found;
