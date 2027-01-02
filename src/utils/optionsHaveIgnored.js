@@ -3,7 +3,7 @@
  * It will look for an `ignore` property whose value should
  * be an array of keywords.
  *
- * @param {{ ignore?: Array<string> }} options
+ * @param {{ ignore?: string | Array<string> } | undefined} options
  * @param {string} ignoredName
  * @returns {boolean}
  */

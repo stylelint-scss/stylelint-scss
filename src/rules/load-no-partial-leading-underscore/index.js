@@ -14,6 +14,7 @@ const meta = {
   url: ruleUrl(ruleName)
 };
 
+/** @type {import('stylelint').RuleBase<true>} */
 function rule(actual) {
   return (root, result) => {
     const validOptions = utils.validateOptions(result, ruleName, { actual });
@@ -24,11 +25,16 @@ function rule(actual) {
 
     const hasArgumentsRegExp = /\([^)]+\)/;
 
+    /**
+     * @param {string} path
+     * @param {import('postcss').AtRule} atrule
+     * @returns {void}
+     */
     function checkPathForUnderscore(path, atrule) {
       // Stripping trailing quotes and whitespaces, if any
       const pathStripped = path
-        .replace(/^\s*(["'])\s*/, "")
-        .replace(/\s*(["'])\s*$/, "");
+        .replace(/^\s*["']\s*/, "")
+        .replace(/\s*["']\s*$/, "");
 
       // Searching a _ at the start of filename
       if (pathStripped.search(/(?:^|\/|\\)_[^/]+$/) === -1) {

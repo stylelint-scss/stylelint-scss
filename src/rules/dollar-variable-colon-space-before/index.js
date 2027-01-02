@@ -18,6 +18,7 @@ const meta = {
   fixable: true
 };
 
+/** @type {import('stylelint').RuleBase<"always" | "never">} */
 function rule(expectation) {
   const checker = whitespaceChecker("space", expectation, messages);
 
