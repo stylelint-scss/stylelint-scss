@@ -381,3 +381,185 @@ testRule({
     }
   ]
 });
+
+testRule({
+  ruleName,
+  config: ["always"],
+  customSyntax: "postcss-scss",
+  fix: true,
+
+  accept: [
+    {
+      code: "@include foo($var: 1px);",
+      description: "always: named argument in @include has space after colon"
+    },
+    {
+      code: "@include foo($var : 1px, $other: 2px);",
+      description:
+        "always: multiple named arguments in @include have space after colon"
+    },
+    {
+      code: "@include foo($var: url(data:image/png;base64,abc));",
+      description: "always: colon in argument value is ignored"
+    }
+  ],
+
+  reject: [
+    {
+      code: "@include foo($var:1px);",
+      fixed: "@include foo($var: 1px);",
+      description:
+        "always: named argument in @include without space after colon",
+      message: messages.expectedAfter(),
+      line: 1,
+      column: 18
+    },
+    {
+      code: "@include foo($var :  1px);",
+      fixed: "@include foo($var : 1px);",
+      description:
+        "always: named argument in @include with multiple spaces after colon",
+      message: messages.expectedAfter(),
+      line: 1,
+      column: 19
+    },
+    {
+      code: "@include foo($var:1px, $other:2px);",
+      fixed: "@include foo($var: 1px, $other: 2px);",
+      description:
+        "always: multiple named arguments in @include without space after colon",
+      warnings: [
+        {
+          message: messages.expectedAfter(),
+          line: 1,
+          column: 18
+        },
+        {
+          message: messages.expectedAfter(),
+          line: 1,
+          column: 30
+        }
+      ]
+    }
+  ]
+});
+
+testRule({
+  ruleName,
+  config: ["never"],
+  customSyntax: "postcss-scss",
+  fix: true,
+
+  accept: [
+    {
+      code: "@include foo($var:1px, $other:2px);",
+      description:
+        "never: named arguments in @include without space after colon"
+    },
+    {
+      code: "@include foo($file:url(data:image/png;base64,abc));",
+      description: "never: colon in argument value is ignored"
+    }
+  ],
+
+  reject: [
+    {
+      code: "@include foo($var: 1px);",
+      fixed: "@include foo($var:1px);",
+      description: "never: named argument in @include with space after colon",
+      message: messages.rejectedAfter(),
+      line: 1,
+      column: 18
+    },
+    {
+      code: "@include foo($var: 1px, $other: 2px);",
+      fixed: "@include foo($var:1px, $other:2px);",
+      description:
+        "never: multiple named arguments in @include with space after colon",
+      warnings: [
+        {
+          message: messages.rejectedAfter(),
+          line: 1,
+          column: 18
+        },
+        {
+          message: messages.rejectedAfter(),
+          line: 1,
+          column: 31
+        }
+      ]
+    }
+  ]
+});
+
+testRule({
+  ruleName,
+  config: ["always-single-line"],
+  customSyntax: "postcss-scss",
+  fix: true,
+
+  accept: [
+    {
+      code: "@include foo($var: 1px);",
+      description:
+        "always-single-line: named argument in @include has space after colon"
+    },
+    {
+      code: "@include foo($var:(\n  1,\n  2\n));",
+      description:
+        "always-single-line: multiline argument value in @include is ignored"
+    }
+  ],
+
+  reject: [
+    {
+      code: "@include foo($var:1px);",
+      fixed: "@include foo($var: 1px);",
+      description:
+        "always-single-line: named argument in @include without space after colon",
+      message: messages.expectedAfterSingleLine(),
+      line: 1,
+      column: 18
+    },
+    {
+      code: "@include foo($var:\n  1px);",
+      fixed: "@include foo($var: 1px);",
+      description:
+        "always-single-line: newline after colon in @include named argument",
+      message: messages.expectedAfterSingleLine(),
+      line: 1,
+      column: 18
+    }
+  ]
+});
+
+testRule({
+  ruleName,
+  config: ["at-least-one-space"],
+  customSyntax: "postcss-scss",
+  fix: true,
+
+  accept: [
+    {
+      code: "@include foo($var: 1px);",
+      description: "at-least-one-space: named argument in @include"
+    },
+    {
+      code: "@include foo($var:    1px);",
+      description:
+        "at-least-one-space: multiple spaces in @include named argument"
+    }
+  ],
+
+  reject: [
+    {
+      code: "@include foo($var:1px);",
+      fixed: "@include foo($var: 1px);",
+      description:
+        "at-least-one-space: named argument in @include without space after colon",
+      message: messages.expectedAfterAtLeast(),
+      line: 1,
+      column: 18
+    }
+  ]
+});

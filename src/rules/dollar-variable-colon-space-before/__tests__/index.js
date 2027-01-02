@@ -158,3 +158,91 @@ testRule({
     }
   ]
 });
+
+testRule({
+  ruleName,
+  config: ["always"],
+  customSyntax: "postcss-scss",
+  fix: true,
+
+  accept: [
+    {
+      code: "@include foo($var : 1px);",
+      description: "always: named argument in @include has space before colon"
+    },
+    {
+      code: "@include foo($var : 1px, $other : 2px);",
+      description:
+        "always: multiple named arguments in @include have space before colon"
+    }
+  ],
+
+  reject: [
+    {
+      code: "@include foo($var: 1px);",
+      fixed: "@include foo($var : 1px);",
+      description:
+        "always: named argument in @include without space before colon",
+      message: messages.expectedBefore(),
+      line: 1,
+      column: 18
+    },
+    {
+      code: "@include foo($var  : 1px);",
+      fixed: "@include foo($var : 1px);",
+      description:
+        "always: named argument in @include with multiple spaces before colon",
+      message: messages.expectedBefore(),
+      line: 1,
+      column: 20
+    },
+    {
+      code: "@include foo($var: 1px, $other: 2px);",
+      fixed: "@include foo($var : 1px, $other : 2px);",
+      description:
+        "always: multiple named arguments in @include without space before colon",
+      warnings: [
+        {
+          message: messages.expectedBefore(),
+          line: 1,
+          column: 18
+        },
+        {
+          message: messages.expectedBefore(),
+          line: 1,
+          column: 31
+        }
+      ]
+    }
+  ]
+});
+
+testRule({
+  ruleName,
+  config: ["never"],
+  customSyntax: "postcss-scss",
+  fix: true,
+
+  accept: [
+    {
+      code: "@include foo($var: 1px);",
+      description:
+        "never: named argument in @include without space before colon"
+    },
+    {
+      code: "@include foo($file:url(data:image/png;base64,abc));",
+      description: "never: colon in argument value is ignored"
+    }
+  ],
+
+  reject: [
+    {
+      code: "@include foo($var : 1px);",
+      fixed: "@include foo($var: 1px);",
+      description: "never: named argument in @include with space before colon",
+      message: messages.rejectedBefore(),
+      line: 1,
+      column: 19
+    }
+  ]
+});
