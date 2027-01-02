@@ -31,6 +31,7 @@ const expectedAfterMessages = {
  * @param {Expectation} expectation - `before()` only supports `always` and `never`
  * @param {Partial<Record<MessageName, () => string>>} messages - the messages
  *   for the expectations that the rule supports
+ * @returns {{ before: (args: CheckerArgs) => void, after: (args: CheckerArgs) => void }}
  */
 export default function whitespaceChecker(
   targetWhitespace,

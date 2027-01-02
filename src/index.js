@@ -4,8 +4,8 @@ import stylelint from "stylelint";
 
 const { createPlugin } = stylelint;
 
-const rulesPlugins = Object.keys(rules).map(ruleName => {
-  return createPlugin(namespace(ruleName), rules[ruleName]);
+const rulesPlugins = Object.entries(rules).map(([ruleName, rule]) => {
+  return createPlugin(namespace(ruleName), rule);
 });
 
 export default rulesPlugins;
