@@ -10,7 +10,7 @@
  * @param {Rule | AtRule} statement - postcss rule or at-rule node
  * @param {object} options
  * @param {boolean} [options.noRawBefore] - Leave out the `before` string
- * @return {string}
+ * @returns {string}
  */
 export default function beforeBlockString(statement, { noRawBefore } = {}) {
   let result = "";

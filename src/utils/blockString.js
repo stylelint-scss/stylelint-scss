@@ -11,7 +11,7 @@ import rawNodeString from "./rawNodeString.js";
  * return undefined.
  *
  * @param {Rule | AtRule} statement - postcss rule or at-rule node
- * @return {string|undefined}
+ * @returns {string|undefined}
  */
 export default function blockString(statement) {
   if (!hasBlock(statement)) {

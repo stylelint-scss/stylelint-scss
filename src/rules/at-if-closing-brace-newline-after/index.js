@@ -66,7 +66,7 @@ function rule(expectation, options, context) {
  * @param {{ expected: string, rejected: string }} args.messages - returned by stylelint.utils.ruleMessages
  * @param {import('stylelint').RuleContext} args.context
  * @param {{ disableFix?: boolean }} [args.options]
- * @return {undefined}
+ * @returns {undefined}
  */
 export function sassConditionalBraceNLAfterChecker({
   root,

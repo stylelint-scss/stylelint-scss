@@ -3,7 +3,7 @@
  * any newline characters).
  *
  * @param {string | undefined} input
- * @return {boolean}
+ * @returns {boolean}
  */
 export default function isSingleLineString(input) {
   return !/[\n\r]/.test(input ?? "");

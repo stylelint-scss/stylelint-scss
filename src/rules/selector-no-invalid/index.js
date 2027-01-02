@@ -140,7 +140,7 @@ function toStandardSelector(selector) {
 
 /**
  * @param {Selector} selector
- * @returns {string[]}
+ * @returns {Array<string>}
  */
 function findProblems(selector) {
   const problems = [checkTopLevel(selector)];
