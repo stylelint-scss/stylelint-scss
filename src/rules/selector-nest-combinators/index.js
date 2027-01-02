@@ -90,27 +90,30 @@ function rule(expectation) {
               return;
             }
 
-            if (!node.prev()) {
+            const prev = node.prev();
+            const next = node.next();
+
+            if (!prev) {
               return;
             }
 
-            if (node.next() && precedesParentSelector(node)) {
+            if (next && precedesParentSelector(node)) {
               return;
             }
 
             if (node.type === "combinator") {
-              if (node.next() && !chainingTypes.includes(node.next().type)) {
+              if (next && !chainingTypes.includes(next.type)) {
                 return;
               }
 
-              if (!chainingTypes.includes(node.prev().type)) {
+              if (!chainingTypes.includes(prev.type)) {
                 return;
               }
             }
 
             if (
               chainingTypes.includes(node.type) &&
-              !chainingTypes.includes(node.prev().type)
+              !chainingTypes.includes(prev.type)
             ) {
               return;
             }

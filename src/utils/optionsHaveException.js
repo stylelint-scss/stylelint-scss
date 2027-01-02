@@ -8,5 +8,5 @@
  * @return {boolean}
  */
 export default function optionsHaveException(options, exceptionName) {
-  return options && options.except && options.except.includes(exceptionName);
+  return Boolean(options?.except?.includes(exceptionName));
 }

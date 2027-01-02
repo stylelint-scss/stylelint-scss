@@ -30,7 +30,7 @@ export default function parseNestedPropRoot(propertyString) {
       const currentMode = stack.at(-1);
       const stringMode = `string:${character}`;
 
-      if (!currentMode.startsWith("string:")) {
+      if (!currentMode?.startsWith("string:")) {
         stack.push(stringMode);
         continue;
       }
@@ -67,13 +67,13 @@ export default function parseNestedPropRoot(propertyString) {
     const rawPropertyValue = propertyString.slice(i + 1);
     const propName = {
       value: propertyName.trim(),
-      after: TRAILING_WHITESPACE.exec(propertyName)[0]
+      after: TRAILING_WHITESPACE.exec(propertyName)?.[0] ?? ""
     };
 
     if (rawPropertyValue) {
       const propertyValue = rawPropertyValue.trim();
       const whitespaceBeforeValue =
-        LEADING_WHITESPACE.exec(rawPropertyValue)[0];
+        LEADING_WHITESPACE.exec(rawPropertyValue)?.[0] ?? "";
 
       // It's a declaration if
       // 1) there is whitespace after ":", or

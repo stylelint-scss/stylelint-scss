@@ -81,7 +81,7 @@ function rule(expectation, options, context) {
             ? propPlusColon.indexOf("*/", i) + 1
             : i;
 
-        checker.afterOneOnly({
+        checker.after({
           source: propPlusColon,
           index: indexToCheck,
           lineCheckStr: decl.value,

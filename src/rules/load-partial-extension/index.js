@@ -59,16 +59,18 @@ function rule(expectation) {
           .split(/["']\s*,/)
           .filter(path => !mediaQueryTypesRE.test(path.trim()));
 
-        const isLoadCss = Boolean(atRule.params.match(/load-css/));
+        const isLoadCss =
+          atRule.name === "include" && atRule.params.includes("load-css");
 
         if (isLoadCss) {
+          const loadCssArguments = hasArgumentsRegExp.exec(atRule.params);
+
+          if (!loadCssArguments) {
+            return;
+          }
+
           name = "meta.load-css";
-          paths = [
-            hasArgumentsRegExp
-              .exec(atRule.params)[0]
-              .split(",")[0]
-              .replace(/[()]/g, "")
-          ];
+          paths = [loadCssArguments[0].split(",", 1)[0].replace(/[()]/g, "")];
         } else if (atRule.name === "include") {
           return;
         }

@@ -582,6 +582,14 @@ testRule({
 
   accept: [
     {
+      code: `@use "load-css";`,
+      description: "Path named like meta.load-css"
+    },
+    {
+      code: `@include load-css;`,
+      description: "Mixin named like meta.load-css, without arguments"
+    },
+    {
       code: `
       @import "fff";
     `,
@@ -700,6 +708,16 @@ testRule({
   ],
 
   reject: [
+    {
+      code: `@use "load-css.scss";`,
+      fixed: `@use "load-css";`,
+      line: 1,
+      column: 15,
+      endLine: 1,
+      endColumn: 20,
+      message: messages.rejected("scss", "use"),
+      description: "Path named like meta.load-css, .scss extension"
+    },
     {
       code: `
       @import "fff.scss";

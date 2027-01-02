@@ -52,11 +52,10 @@ function rule(primary) {
 
         const propNamespace = parsedProp.propName.value;
 
-        if (!nestedGroups.has(propNamespace)) {
-          nestedGroups.set(propNamespace, []);
-        }
+        const group = nestedGroups.get(propNamespace) ?? [];
 
-        nestedGroups.get(propNamespace).push(child);
+        group.push(child);
+        nestedGroups.set(propNamespace, group);
       });
 
       for (const [namespaceName, groupNodes] of nestedGroups) {

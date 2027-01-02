@@ -302,6 +302,36 @@ testRule({
       endColumn: 15,
       message: messages.rejected,
       description: "bare @at-root block already in the root unwraps children."
+    },
+    {
+      code: `
+      .foo {
+        @at-root &.bar /* a */, &.baz {
+          // b
+          margin: { left: 1px; }
+
+          .qux { // c */
+            color: red;
+          }
+        }
+      }
+      `,
+      fixed: `
+      .foo {
+        &.bar /* a */, &.baz {
+          // b
+          margin: { left: 1px; }
+
+          .qux { // c */
+            color: red;
+          }
+        }
+      }
+      `,
+      line: 3,
+      column: 9,
+      message: messages.rejected,
+      description: "keeps double-slash comments inside of @at-root."
     }
   ]
 });

@@ -115,6 +115,54 @@ testRule({
         $template: $area-row;
       }
       `
+    },
+    {
+      code: `
+        p {
+          font-family: quote("Helvetica"), var(--font);
+        }
+      `,
+      description:
+        "does not accept strings with quotes before another function",
+      message: messages.rejected,
+      line: 3,
+      column: 24,
+      endLine: 3,
+      endColumn: 29,
+      fixed: `
+        p {
+          font-family: "Helvetica", var(--font);
+        }
+      `
+    },
+    {
+      code: `
+        p {
+          font-family: quote("Helvetica") quote("Arial");
+        }
+      `,
+      description: "does not accept two quoted strings in one value",
+      warnings: [
+        {
+          column: 24,
+          endColumn: 29,
+          endLine: 3,
+          line: 3,
+          message: messages.rejected
+        },
+        {
+          column: 43,
+          endColumn: 48,
+          endLine: 3,
+          line: 3,
+          message: messages.rejected
+        }
+      ],
+      fixed: `
+        p {
+          font-family: "Helvetica" "Arial";
+        }
+      `
     }
   ]
 });
