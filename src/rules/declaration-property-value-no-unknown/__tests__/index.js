@@ -1,4 +1,4 @@
-import { it } from "node:test";
+import { test } from "node:test";
 
 import testRule from "../../../testUtils/testRule.js";
 
@@ -1930,7 +1930,7 @@ testRule({
   ]
 });
 
-it("doesn't let an @function in one file turn off checks in another", async t => {
+test("doesn't let an @function in one file turn off checks in another", async t => {
   const lint = code =>
     stylelint.lint({
       code,

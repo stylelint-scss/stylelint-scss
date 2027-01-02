@@ -1,3 +1,4 @@
+import nodeTest from "eslint-node-test";
 import stylelintConfig from "eslint-config-stylelint";
 
 export default [
@@ -7,6 +8,19 @@ export default [
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module"
+    }
+  },
+  {
+    ...nodeTest.configs.recommended,
+    files: ["**/__tests__/**"],
+    rules: {
+      ...nodeTest.configs.recommended.rules,
+      "node-test/consistent-test-it": "error",
+      "node-test/no-assert-in-hook": "error",
+      "node-test/no-commented-tests": "error",
+      "node-test/no-done-callback": "error",
+      "node-test/no-skip-without-reason": "error",
+      "node-test/no-sleep-in-test": "error"
     }
   },
   {
