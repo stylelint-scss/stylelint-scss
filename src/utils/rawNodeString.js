@@ -2,7 +2,7 @@
  * Stringify PostCSS node including its raw "before" string.
  *
  * @param {import('postcss').AnyNode} node - Any PostCSS node
- * @return {string}
+ * @returns {string}
  */
 export default function rawNodeString(node) {
   let result = "";

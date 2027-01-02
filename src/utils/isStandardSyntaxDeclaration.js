@@ -1,7 +1,7 @@
 /**
  * Check whether a declaration is standard
  *
- * @param {Object} decl
+ * @param {import('postcss').Declaration} decl
  * @returns {boolean}
  */
 export default function isStandardSyntaxDeclaration(decl) {

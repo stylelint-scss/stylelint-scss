@@ -5,7 +5,7 @@
  *
  * @param {{ except?: Array<string> }} options
  * @param {string} exceptionName
- * @return {boolean}
+ * @returns {boolean}
  */
 export default function optionsHaveException(options, exceptionName) {
   return Boolean(options?.except?.includes(exceptionName));

@@ -1,3 +1,4 @@
+import jsdoc from "eslint-plugin-jsdoc";
 import nodeTest from "eslint-node-test";
 import stylelintConfig from "eslint-config-stylelint";
 
@@ -8,6 +9,22 @@ export default [
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module"
+    }
+  },
+  {
+    files: ["**/*.js"],
+    ignores: ["**/__tests__/**"],
+    plugins: { jsdoc },
+    settings: {
+      jsdoc: { mode: "typescript", preferredTypes: { "[]": "Array<>" } }
+    },
+    rules: {
+      "jsdoc/check-tag-names": "error",
+      "jsdoc/check-types": ["error", { noDefaults: true }],
+      "jsdoc/no-bad-blocks": "error",
+      "jsdoc/reject-function-type": "error",
+      "jsdoc/ts-ban-ts-comment": "error",
+      "jsdoc/ts-no-empty-object-type": "error"
     }
   },
   {

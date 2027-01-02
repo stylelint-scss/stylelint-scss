@@ -42,7 +42,7 @@ function isFirstOnLine(string, index) {
  * https://github.com/postcss/postcss/issues/845#issuecomment-232306259
  *
  * @param {string} rawString - the source raw CSS string
- * @return {Array<RawComment>}
+ * @returns {Array<RawComment>}
  */
 export default function findCommentsInRaws(rawString) {
   /** @type {Array<RawComment>} */

@@ -15,7 +15,7 @@ export default function isStandardRule(rule) {
   }
 
   // Called Less mixin (e.g. a { .mixin() })
-  // @ts-ignore TODO TYPES support LESS and SASS types somehow
+  // @ts-expect-error TODO TYPES support LESS and SASS types somehow
   if (rule.mixin) {
     return false;
   }
@@ -26,14 +26,14 @@ export default function isStandardRule(rule) {
   }
 
   // Ignore Less &:extend rule
-  // @ts-ignore TODO TYPES support LESS and SASS types somehow
+  // @ts-expect-error TODO TYPES support LESS and SASS types somehow
   if (rule.extend) {
     return false;
   }
 
   // Ignore mixin or &:extend rule
   // https://github.com/shellscape/postcss-less/blob/master/lib/less-parser.js#L52
-  // @ts-ignore TODO TYPES support LESS and SASS types somehow
+  // @ts-expect-error TODO TYPES support LESS and SASS types somehow
   if (rule.params && rule.params[0]) {
     return false;
   }
