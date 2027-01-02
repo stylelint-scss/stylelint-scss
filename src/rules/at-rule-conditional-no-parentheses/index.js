@@ -109,7 +109,7 @@ function removeOuterParens(str) {
 
       while (i < trimmed.length && trimmed[i] !== char) {
         if (trimmed[i] === "\\") i++;
-        
+
         i++;
       }
       continue;
