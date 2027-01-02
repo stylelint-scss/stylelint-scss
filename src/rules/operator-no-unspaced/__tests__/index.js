@@ -2112,6 +2112,15 @@ testRule({
 
   reject: [
     {
+      code: "// x\n/* #{10+ 1}*/",
+      description: "/* #{10+ 1}*/, after a //-comment.",
+      message: messages.expectedBefore("+"),
+      line: 2,
+      column: 8,
+      endLine: 2,
+      endColumn: 9
+    },
+    {
       code: "/* #{10+ 1} */",
       description: "/* #{10+ 1} */.",
       message: messages.expectedBefore("+"),

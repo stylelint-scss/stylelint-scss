@@ -324,12 +324,7 @@ export function calculationOperatorSpaceChecker({ root, result, checker }) {
       continue;
     }
 
-    const startIndex =
-      comment.source.start +
-      comment.raws.startToken.length +
-      comment.raws.left.length;
-
-    checkOperators(findInterpolation(comment.text), root, startIndex);
+    checkOperators(findInterpolation(comment.raw), root, comment.source.start);
   }
 }
 
