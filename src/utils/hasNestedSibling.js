@@ -5,7 +5,7 @@
  * @return {boolean}
  */
 export default function hasNestedSibling(node) {
-  return (
-    node && node.parent.nodes.some(n => n !== node && n.type === "nesting")
+  return Boolean(
+    node?.parent?.nodes.some(n => n !== node && n.type === "nesting")
   );
 }

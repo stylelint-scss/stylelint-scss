@@ -6,5 +6,5 @@
  * @return {boolean}
  */
 export default function isType(node, type) {
-  return node && node.type === type;
+  return node?.type === type;
 }

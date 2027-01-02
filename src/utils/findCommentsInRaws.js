@@ -45,18 +45,19 @@ function isFirstOnLine(string, index) {
 export default function findCommentsInRaws(rawString) {
   /** @type {Array<RawComment>} */
   const result = [];
-  /** @type {PendingComment} */
+  /** @type {PendingComment | undefined} */
   let comment;
   // Keeps track of which structure the parser is inside (string, comment,
   // url function, parens). E.g., /* comment */ inside a string doesn't
   // constitute a comment, so as url(//path)
+  /** @type {Array<{ mode: string, character: string | null }>} */
   const modesEntered = [
     {
       mode: "normal",
       character: null
     }
   ];
-  let commentStart = null;
+  let commentStart = 0;
 
   // postcss-scss transforms //-comments into CSS comments, like so:
   // `// comment` -> `/* comment*/`. So to have a correct intex we need to
@@ -184,32 +185,20 @@ export default function findCommentsInRaws(rawString) {
       // Might be a closing `*/`
       case "*": {
         if (
+          comment &&
           mode === "comment" &&
           modesEntered[lastModeIndex].character === "/*" &&
           nextChar === "/"
         ) {
           const commentRaw = rawString.substring(commentStart, i + 2);
-          const startMatch = commentRaw.match(/^(\/\*+[!#]?)/);
-          const endMatch = commentRaw.match(/(\*+\/)$/);
+          const [startToken] = commentRaw.match(/^\/\*+[!#]?/) ?? [""];
+          const [endToken] = commentRaw.match(/\*+\/$/) ?? [""];
           const middleContent = commentRaw.slice(
-            startMatch[0].length,
-            -endMatch[0].length
+            startToken.length,
+            -endToken.length
           );
-          const leftMatch = middleContent.match(/^(\s*)/);
-          const rightMatch = middleContent.match(/(\s*)$/);
-          const textContent = middleContent.slice(
-            leftMatch[0].length,
-            -rightMatch[0].length
-          );
-
-          const matches = [
-            commentRaw,
-            startMatch[1],
-            leftMatch[1],
-            textContent,
-            rightMatch[1],
-            endMatch[1]
-          ];
+          const [left] = middleContent.match(/^\s*/) ?? [""];
+          const [right] = middleContent.match(/\s*$/) ?? [""];
 
           modesEntered.pop();
           result.push({
@@ -217,13 +206,13 @@ export default function findCommentsInRaws(rawString) {
             source: { start: comment.start, end: i + 1 + offset },
             inlineAfter: comment.inlineAfter,
             raws: {
-              startToken: matches[1],
-              left: matches[2],
+              startToken,
+              left,
               text: commentRaw,
-              right: matches[4],
-              endToken: matches[5]
+              right,
+              endToken
             },
-            text: matches[3],
+            text: middleContent.slice(left.length, -right.length),
             inlineBefore:
               rawString.substring(i + 2).search(/^\s*\S+\s*?\n/) !== -1
           });
@@ -241,6 +230,7 @@ export default function findCommentsInRaws(rawString) {
         // //-comments end before newline and if the code string ends
         if (isNewline || i === rawString.length - 1) {
           if (
+            comment &&
             mode === "comment" &&
             modesEntered[lastModeIndex].character === "//"
           ) {
@@ -248,23 +238,11 @@ export default function findCommentsInRaws(rawString) {
               commentStart,
               isNewline ? i : i + 1
             );
-            const startMatch = commentRaw.match(/^(\/{2,})/);
-            const afterStart = commentRaw.slice(startMatch[0].length);
-            const leftMatch = afterStart.match(/^(\s*)/);
-            const afterLeft = afterStart.slice(leftMatch[0].length);
-            const rightMatch = afterLeft.match(/(\s*)$/);
-            const textContent = afterLeft.slice(
-              0,
-              afterLeft.length - rightMatch[0].length
-            );
-
-            const matches = [
-              commentRaw,
-              startMatch[1],
-              leftMatch[1],
-              textContent,
-              rightMatch[1]
-            ];
+            const [startToken] = commentRaw.match(/^\/{2,}/) ?? [""];
+            const afterStart = commentRaw.slice(startToken.length);
+            const [left] = afterStart.match(/^\s*/) ?? [""];
+            const afterLeft = afterStart.slice(left.length);
+            const [right] = afterLeft.match(/\s*$/) ?? [""];
 
             modesEntered.pop();
             result.push({
@@ -275,12 +253,12 @@ export default function findCommentsInRaws(rawString) {
               },
               inlineAfter: comment.inlineAfter,
               raws: {
-                startToken: matches[1],
-                left: matches[2],
+                startToken,
+                left,
                 text: commentRaw,
-                right: matches[4]
+                right
               },
-              text: matches[3],
+              text: afterLeft.slice(0, afterLeft.length - right.length),
               inlineBefore: false
             });
             // Compensate for the `*/` added by postcss-scss
