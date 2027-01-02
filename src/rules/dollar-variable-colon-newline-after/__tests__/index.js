@@ -92,6 +92,19 @@ testRule({
       ) !default;
       `,
       description: "always: should ignore multiline variables that use !default"
+    },
+    {
+      code: "$foo: someFunction(\n  $bar: baz,\n  $qux: quux\n);",
+      description: "always: should ignore a multiline function call"
+    },
+    {
+      code: "$map: map.merge(\n  $base,\n  (icon: url(#{asset($icon)}))\n) !default;",
+      description:
+        "always: should ignore a namespaced call with interpolation and !default"
+    },
+    {
+      code: "$icons: /* paths */ (\n  home: url(#{asset($icon)})\n) !default;",
+      description: "always: should ignore a map with an interpolated URL"
     }
   ],
 
@@ -240,6 +253,14 @@ testRule({
       message: messages.expectedAfter(),
       line: 2,
       column: 13
+    },
+    {
+      code: "$foo: fn(1);\n",
+      fixed: "$foo:\nfn(1);\n",
+      description: "always: should report a single-line function call",
+      message: messages.expectedAfter(),
+      line: 1,
+      column: 5
     }
   ]
 });
@@ -378,6 +399,15 @@ testRule({
       `,
       description:
         "always-multi-line: should allow using a mix of multiline variables"
+    },
+    {
+      code: "$map: map-merge(\n  (5, 6, 7),\n  $map1\n);",
+      description: "always-multi-line: should ignore a multiline map-merge call"
+    },
+    {
+      code: "$foo: fn(\n  1,\n  2\n)!default !global;",
+      description:
+        "always-multi-line: should ignore a multiline call with variable flags"
     }
   ],
 
@@ -411,6 +441,49 @@ testRule({
       message: messages.expectedAfterMultiLine(),
       line: 1,
       column: 14
+    },
+    {
+      code: "$bg: fn(\n  red\n), other(blue);",
+      fixed: "$bg:\n  fn(\n  red\n), other(blue);",
+      description: "always-multi-line: should report a list of function calls",
+      message: messages.expectedAfterMultiLine(),
+      line: 1,
+      column: 4
+    },
+    {
+      code: "$x: $a+fn(\n  1\n);",
+      fixed: "$x:\n  $a+fn(\n  1\n);",
+      description:
+        "always-multi-line: should report an expression ending in a call",
+      message: messages.expectedAfterMultiLine(),
+      line: 1,
+      column: 3
+    },
+    {
+      code: "$x: not(\n  true\n);",
+      fixed: "$x:\n  not(\n  true\n);",
+      description: "always-multi-line: should report a negated expression",
+      message: messages.expectedAfterMultiLine(),
+      line: 1,
+      column: 3
+    },
+    {
+      code: "$x: fn(\n  1\n) !important;",
+      fixed: "$x:\n  fn(\n  1\n) !important;",
+      description:
+        "always-multi-line: should report a call followed by !important",
+      message: messages.expectedAfterMultiLine(),
+      line: 1,
+      column: 3
+    },
+    {
+      code: "$x: fn(1)\n  !default;",
+      fixed: "$x:\n  fn(1)\n  !default;",
+      description:
+        "always-multi-line: should report a newline only before !default",
+      message: messages.expectedAfterMultiLine(),
+      line: 1,
+      column: 3
     }
   ]
 });

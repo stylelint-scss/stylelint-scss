@@ -4,6 +4,7 @@ import isSingleLineString from "../../utils/isSingleLineString.js";
 import namespace from "../../utils/namespace.js";
 import ruleUrl from "../../utils/ruleUrl.js";
 import stylelint from "stylelint";
+import walkValueWithInterpolation from "../../utils/walkValueWithInterpolation.js";
 import whitespaceChecker from "../../utils/whitespaceChecker.js";
 
 const { utils } = stylelint;
@@ -20,6 +21,45 @@ const meta = {
   url: ruleUrl(ruleName),
   fixable: true
 };
+
+/** @param {string} value */
+function isMultilineFunctionCall(value) {
+  if (isSingleLineString(value) || !value.includes("(")) {
+    return false;
+  }
+
+  // Sass parses not(...) as a unary expression even without a space.
+  if (value.startsWith("not(")) {
+    return false;
+  }
+
+  let callEnd = 0;
+
+  walkValueWithInterpolation(value, (node, offset) => {
+    // Skip interpolations, arguments and whitespace between flags.
+    if (offset || node.sourceIndex < callEnd || node.type === "space") {
+      return;
+    }
+
+    if (node.sourceIndex === 0 && node.type === "function" && !node.unclosed) {
+      // The parser includes adjacent operators in names like $a+foo.
+      const parts = node.value.split(".");
+      const identifier = /^(?:--|-?[a-z_\u0080-\uffff])[\w\u0080-\uffff-]*$/i;
+
+      if (parts.length <= 2 && parts.every(part => identifier.test(part))) {
+        callEnd = node.sourceEndIndex;
+      }
+    } else if (
+      node.type !== "word" ||
+      !/^(?:!(?:default|global))+$/.test(node.value)
+    ) {
+      // A list or expression is not a standalone call.
+      callEnd = 0;
+    }
+  });
+
+  return callEnd > 0 && !isSingleLineString(value.slice(0, callEnd));
+}
 
 function rule(expectation, options, context) {
   const checker = whitespaceChecker("newline", expectation, messages);
@@ -61,7 +101,10 @@ function rule(expectation, options, context) {
         (endsWithParen || endsWithDefault) &&
         !isSingleLineString(value);
 
-      if (isMultilineVarWithParens) {
+      if (
+        isMultilineVarWithParens ||
+        (!decl.important && isMultilineFunctionCall(value))
+      ) {
         return;
       }
 

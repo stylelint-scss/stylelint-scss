@@ -19,7 +19,7 @@ The [`fix` option](https://stylelint.io/user-guide/usage/options#fix) can automa
 
 ### `"always"`
 
-There *must always* be a newline after the colon.
+A newline is required after the colon for all values except [those listed below](#exceptions).
 
 The following patterns are considered warnings:
 
@@ -51,7 +51,7 @@ a {
 
 ### `"always-multi-line"`
 
-There *must always* be a newline after the colon *if the variable value is multi-line*.
+A newline is required after the colon for *multi-line values* except [those listed below](#exceptions).
 
 The following patterns are considered warnings:
 
@@ -76,6 +76,18 @@ $box-shadow:
 
 ```scss
 $var: 100px;
+```
+
+### Exceptions
+
+Both options allow a multi-line value in parentheses, such as a map, to start on the same line as the colon, even with a trailing `!default`.
+They also allow a single function call that spans multiple lines, optionally followed by `!default`, `!global`, or both.
+
+```scss
+$background: linear-gradient(
+  #fff,
+  #000
+) !default;
 ```
 
 ## Optional secondary options
