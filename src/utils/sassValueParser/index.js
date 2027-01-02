@@ -45,7 +45,7 @@ export default function findOperators({
   let lastModeIndex = 0;
 
   for (let i = 0; i < string.length; i++) {
-    const character = string[i];
+    const character = string.charAt(i);
     const substringStartingWithIndex = string.substring(i);
     const lastMode = modesEntered[lastModeIndex];
 
@@ -105,7 +105,7 @@ export default function findOperators({
         !isInsideTypeFunctionCall(string, i))
     ) {
       result.push({
-        symbol: string[i],
+        symbol: character,
         globalIndex,
         startIndex: i,
         endIndex: i
@@ -119,7 +119,7 @@ export default function findOperators({
     // "<=", ">=", "!=", "=="
     if (substringStartingWithIndex.search(/^[><=!]=/) !== -1) {
       result.push({
-        symbol: string[i],
+        symbol: character,
         globalIndex,
         startIndex: i,
         endIndex: i + 1
@@ -153,11 +153,12 @@ export default function findOperators({
 function mathOperatorCharType(string, index, isAfterColon, property) {
   // !Checking here to prevent unnecessary calculations and deep recursion
   // when calling isPrecedingOperator()
-  if (!["+", "/", "-", "*", "%"].includes(string[index])) {
+  const character = string.charAt(index);
+
+  if (!["+", "/", "-", "*", "%"].includes(character)) {
     return "char";
   }
 
-  const character = string[index];
   const prevCharacter = string[index - 1];
 
   if (prevCharacter !== "\\") {
@@ -811,7 +812,7 @@ export function isInsideFunctionCall(string, index) {
 
   if (beforeMatch && beforeMatch[0] && after.search(/^[^(]+\)/g) !== -1) {
     result.is = true;
-    result.fn = beforeMatch[1];
+    result.fn = beforeMatch[1] ?? null;
   }
 
   return result;

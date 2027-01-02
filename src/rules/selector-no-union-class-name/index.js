@@ -99,9 +99,7 @@ function getSelectorFromRule(node) {
 
   // At-rules like @mixin don't have a selector themself
   // but their parents might have one
-  if (node.parent) {
-    return getSelectorFromRule(node.parent);
-  }
+  return node.parent ? getSelectorFromRule(node.parent) : undefined;
 }
 
 export default rule;

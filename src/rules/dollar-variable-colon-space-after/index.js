@@ -109,7 +109,7 @@ function findNamedArguments(params) {
 
     const beforeLength = colonNode.before?.length ?? 0;
     const afterLength = colonNode.after?.length ?? 0;
-    const valueEndIndex = nodes[nodes.length - 1].sourceEndIndex;
+    const valueEndIndex = (nodes.at(-1) ?? colonNode).sourceEndIndex;
 
     args.push({
       colonIndex: colonNode.sourceIndex + beforeLength,

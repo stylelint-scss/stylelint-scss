@@ -73,14 +73,16 @@ function isDiv(node, value) {
  * @returns {Array<Array<Node>>}
  */
 function splitEntries(nodes) {
-  /** @type {Array<Array<Node>>} */
-  const entries = [[]];
+  /** @type {Array<Node>} */
+  let entry = [];
+  const entries = [entry];
 
   for (const node of nodes) {
     if (isDiv(node, ",")) {
-      entries.push([]);
+      entry = [];
+      entries.push(entry);
     } else {
-      entries[entries.length - 1].push(node);
+      entry.push(node);
     }
   }
 

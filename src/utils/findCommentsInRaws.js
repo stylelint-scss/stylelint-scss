@@ -28,7 +28,7 @@ const tokenRegex = new RegExp(
  * @returns {boolean} whether a newline and only whitespace precede `index`
  */
 function isFirstOnLine(string, index) {
-  for (let i = index - 1; i >= 0 && /\s/.test(string[i]); i--) {
+  for (let i = index - 1; i >= 0 && /\s/.test(string.charAt(i)); i--) {
     if (string[i] === "\n") return true;
   }
 
