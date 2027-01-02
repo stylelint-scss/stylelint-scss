@@ -41,7 +41,7 @@ function separateEachParams(paramString) {
 function removeAlias(params, alias) {
   const moduleString = params.match(/["'][^"']*["']/);
   const moduleEnd = moduleString
-    ? moduleString.index + moduleString[0].length
+    ? (moduleString.index ?? 0) + moduleString[0].length
     : 0;
 
   const head = params.slice(0, moduleEnd);
