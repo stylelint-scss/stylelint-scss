@@ -1,3 +1,4 @@
+import { isAtRule } from "../../utils/typeGuards.js";
 import { isDollarVarDeclaration } from "../../utils/isDollarVarDeclaration.js";
 import namespace from "../../utils/namespace.js";
 import optionsHaveException from "../../utils/optionsHaveException.js";
@@ -17,6 +18,7 @@ const meta = {
   url: ruleUrl(ruleName)
 };
 
+/** @type {import('stylelint').RuleBase<true, { ignore?: string | Array<string>, except?: string | Array<string> } | undefined>} */
 function rule(primary, options) {
   return (root, result) => {
     const validOptions = utils.validateOptions(
@@ -40,33 +42,34 @@ function rule(primary, options) {
     }
 
     root.walkDecls(decl => {
+      const { parent } = decl;
+
       // Ignore declarations that aren't variables.
       // ------------------------------------------
-      if (!isDollarVarDeclaration(decl)) {
+      if (!parent || !isDollarVarDeclaration(decl)) {
         return;
       }
 
       // If selected, ignore declarations in root.
       // -----------------------------------------
-      if (optionsHaveException(options, "root") && decl.parent === root) {
+      if (optionsHaveException(options, "root") && parent === root) {
         return;
       }
 
       // If selected, ignore declarations in different types of at-rules.
       // ----------------------------------------------------------------
-      if (decl.parent.type === "atrule") {
+      if (isAtRule(parent)) {
         if (
           optionsHaveException(options, "at-rule") ||
           (optionsHaveException(options, "function") &&
-            decl.parent.name === "function") ||
-          (optionsHaveException(options, "mixin") &&
-            decl.parent.name === "mixin") ||
+            parent.name === "function") ||
+          (optionsHaveException(options, "mixin") && parent.name === "mixin") ||
           (optionsHaveException(options, "if-else") &&
-            (decl.parent.name === "if" || decl.parent.name === "else")) ||
+            (parent.name === "if" || parent.name === "else")) ||
           (optionsHaveException(options, "loops") &&
-            (decl.parent.name === "each" ||
-              decl.parent.name === "for" ||
-              decl.parent.name === "while"))
+            (parent.name === "each" ||
+              parent.name === "for" ||
+              parent.name === "while"))
         ) {
           return;
         }
@@ -87,7 +90,7 @@ function rule(primary, options) {
       const allowImports = optionsHaveIgnored(options, "imports");
       const importAtRules = ["import", "use", "forward"];
 
-      for (const sibling of decl.parent.nodes) {
+      for (const sibling of parent.nodes) {
         if (sibling === decl) {
           break;
         } else if (

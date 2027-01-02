@@ -1,3 +1,4 @@
+import { isRule } from "../../utils/typeGuards.js";
 import { isWithinMixin } from "../../utils/isWithinMixin.js";
 import namespace from "../../utils/namespace.js";
 import ruleUrl from "../../utils/ruleUrl.js";
@@ -15,6 +16,10 @@ const meta = {
   url: ruleUrl(ruleName)
 };
 
+/**
+ * @param {string} selectors
+ * @returns {boolean}
+ */
 function hasNestedParentSelector(selectors) {
   return selectors
     .split(",")
@@ -24,6 +29,7 @@ function hasNestedParentSelector(selectors) {
     );
 }
 
+/** @type {import('stylelint').RuleBase<true>} */
 function rule(actual) {
   return (root, result) => {
     const validOptions = utils.validateOptions(result, ruleName, { actual });
@@ -33,11 +39,15 @@ function rule(actual) {
     }
 
     root.walkRules(node => {
+      const { parent } = node;
+
       if (
         node.selector?.includes("&") &&
         isWithinMixin(node) &&
         hasNestedParentSelector(node.selector) &&
-        node.parent.selector
+        parent &&
+        isRule(parent) &&
+        parent.selector
       ) {
         utils.report({
           message: messages.rejected,

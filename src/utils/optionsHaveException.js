@@ -3,7 +3,7 @@
  * It will look for an `except` property whose value should
  * be an array of keywords.
  *
- * @param {{ except?: Array<string> }} options
+ * @param {{ except?: string | Array<string> } | undefined} options
  * @param {string} exceptionName
  * @returns {boolean}
  */

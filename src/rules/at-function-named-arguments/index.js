@@ -23,6 +23,7 @@ const meta = {
 
 const isScssVarRegExp = /^\$\S*/;
 
+/** @type {import('stylelint').RuleBase<"always" | "never", { ignore?: string | Array<string>, ignoreFunctions?: Array<string> } | undefined>} */
 function rule(expectation, options) {
   return (root, result) => {
     const validOptions = utils.validateOptions(
@@ -75,9 +76,9 @@ function rule(expectation, options) {
               return f === funcName;
             }
 
-            const parts = f.split("/");
+            const [, source = "", flags] = f.split("/");
 
-            return new RegExp(parts[1], parts[2] || "").test(funcName);
+            return new RegExp(source, flags).test(funcName);
           });
 
         if (hasFuncIgnored) {

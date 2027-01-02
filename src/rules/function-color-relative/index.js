@@ -31,10 +31,15 @@ const functionNames = new Set([
   "fade-out"
 ]);
 
+/**
+ * @param {import('postcss-value-parser').Node} node
+ * @returns {boolean}
+ */
 function isColorFunction(node) {
   return node.type === "function" && functionNames.has(node.value);
 }
 
+/** @type {import('stylelint').RuleBase<true>} */
 function rule(primary) {
   return (root, result) => {
     const validOptions = utils.validateOptions(result, ruleName, {
@@ -89,7 +94,9 @@ function rule(primary) {
 
       // postcss-scss turns `//` comments into `/* */` in the raw params, but
       // keeps the original text, which matches the source positions, in `scss`.
-      const params = atRule.raws.params?.scss ?? getAtRuleParams(atRule);
+      /** @type {{ raw: string, value: string, scss?: string } | undefined} */
+      const rawParams = atRule.raws.params;
+      const params = rawParams?.scss ?? getAtRuleParams(atRule);
 
       walkValueWithInterpolation(params, (node, offset) => {
         if (!isColorFunction(node) || isLocalFunction(node.value)) {
