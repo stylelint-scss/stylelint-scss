@@ -1,3 +1,5 @@
+/** @typedef {{ match: string, pattern: string | RegExp, substring: string }} MatchResult */
+
 /**
  * Compares a string to a second value that, if it fits a certain convention,
  * is converted to a regular expression before the comparison.
@@ -9,7 +11,7 @@
  * @param {string | Array<string>} input
  * @param {string | RegExp | Array<string | RegExp>} comparison
  *
- * @returns {false | {match: string, pattern: (string | RegExp), substring: string}}
+ * @returns {false | MatchResult}
  */
 export default function matchesStringOrRegExp(input, comparison) {
   if (!Array.isArray(input)) {
@@ -30,6 +32,7 @@ export default function matchesStringOrRegExp(input, comparison) {
 /**
  * @param {string} value
  * @param {string | RegExp | Array<string | RegExp>} comparison
+ * @returns {false | MatchResult}
  */
 function testAgainstStringOrRegExpOrArray(value, comparison) {
   if (!Array.isArray(comparison)) {
@@ -50,6 +53,7 @@ function testAgainstStringOrRegExpOrArray(value, comparison) {
 /**
  * @param {string} value
  * @param {string | RegExp} comparison
+ * @returns {false | MatchResult}
  */
 function testAgainstStringOrRegExp(value, comparison) {
   // If it's a RegExp, test directly
@@ -63,8 +67,8 @@ function testAgainstStringOrRegExp(value, comparison) {
 
   // Check if it's RegExp in a string
   const firstComparisonChar = comparison[0];
-  const lastComparisonChar = comparison[comparison.length - 1];
-  const secondToLastComparisonChar = comparison[comparison.length - 2];
+  const lastComparisonChar = comparison.at(-1);
+  const secondToLastComparisonChar = comparison.at(-2);
 
   const comparisonIsRegex =
     firstComparisonChar === "/" &&

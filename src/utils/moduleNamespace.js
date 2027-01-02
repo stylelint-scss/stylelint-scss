@@ -18,8 +18,13 @@
  * `moduleNamespace(root, 'sass:map')` returns `null`
  *
  * Have a look at the tests for more examples.
+ *
+ * @param {import('postcss').Root} root
+ * @param {string} module
+ * @returns {string | null}
  */
 export default function moduleNamespace(root, module) {
+  /** @type {string | null} */
   let namespace = getDefaultNamespace(module);
 
   root.walkAtRules("use", rule => {
@@ -40,25 +45,31 @@ export default function moduleNamespace(root, module) {
   return namespace;
 }
 
+/**
+ * @param {string} module
+ * @returns {string}
+ */
 function getDefaultNamespace(module) {
-  return module
-    .split(/[/:]/)
-    .pop()
-    .replace(/\.[^.]+$/, "");
+  return module.replace(/^.*[/:]/s, "").replace(/\.[^.]+$/, "");
 }
 
+/**
+ * @param {string} module
+ * @param {import('postcss').AtRule} rule
+ * @returns {string | null}
+ */
 function getCustomNamespace(module, rule) {
-  const ruleParamsParts = rule.params.split(
+  const [, afterAs] = rule.params.split(
     new RegExp(`["']${module}['"][ \n]*as`)
   );
 
-  if (ruleParamsParts.length < 2) {
+  if (afterAs === undefined) {
     return null;
   }
 
-  const secondRuleParamsPart = ruleParamsParts[1].trim();
+  const customNamespace = afterAs.trim();
 
-  return !secondRuleParamsPart.startsWith("*")
-    ? secondRuleParamsPart.split(" ")[0]
+  return !customNamespace.startsWith("*")
+    ? customNamespace.replace(/ .*$/s, "")
     : "*";
 }

@@ -6,6 +6,8 @@
  * @property {number} endIndex - index in string, where the operator ends (for `==`, etc.)
  */
 
+/** @typedef {{ is: boolean, opsBetween: boolean }} OperandCheck */
+
 /**
  * Processes a string and finds Sass operators in it
  *
@@ -320,7 +322,7 @@ function checkPlus(string, index, isAftercolon) {
       isStringAfter(after) ||
       isHexColorAfter(after) ||
       after[0] === "$" ||
-      (isInterpolationAfter_.is && !isInterpolationAfter_.opsBefore)
+      isInterpolationAfter_.is
     ) {
       // e.g. `sth+ +string`
       if (isPrecedingOperator_) {
@@ -398,7 +400,7 @@ function checkMinus(string, index) {
 
   // e.g. `something -10px`
   if (!isAtEnd_ && !isAtStart_ && isWhitespaceBefore && !isWhitespaceAfter) {
-    if (isParensAfter_.is && !isParensAfter_.opsBefore) {
+    if (isParensAfter_.is) {
       // console.log("-, Op: <sth> -(...)")
       return "op";
     }
@@ -450,10 +452,7 @@ function checkMinus(string, index) {
     }
 
     // `<sth> -string`, `<sth> -#{...}`
-    if (
-      isStringAfter(after) ||
-      (isInterpolationAfter_.is && !isInterpolationAfter_.opsBefore)
-    ) {
+    if (isStringAfter(after) || isInterpolationAfter_.is) {
       // console.log("-, char: -#{...}")
       return "char";
     }
@@ -768,18 +767,33 @@ function checkPercent(string, index) {
 // Lots of elementary helpers
 // --------------------------------------------------------------------------
 
+/**
+ * @param {string} string
+ * @param {number} index
+ * @returns {boolean}
+ */
 function isAtStart(string, index) {
   const before = string.substring(0, index).trim();
 
   return before.length === 0 || before.search(/[({,]$/) !== -1;
 }
 
+/**
+ * @param {string} string
+ * @param {number} index
+ * @returns {boolean}
+ */
 function isAtEnd(string, index) {
   const after = string.substring(index + 1).trim();
 
   return after.length === 0 || after.search(/^[,)}]/) !== -1;
 }
 
+/**
+ * @param {string} string
+ * @param {number} index
+ * @returns {boolean}
+ */
 function isInsideParens(string, index) {
   const before = string.substring(0, index).trim();
   const after = string.substring(index + 1).trim();
@@ -790,6 +804,11 @@ function isInsideParens(string, index) {
   );
 }
 
+/**
+ * @param {string} string
+ * @param {number} index
+ * @returns {boolean}
+ */
 function isInsideInterpolation(string, index) {
   const before = string.substring(0, index).trim();
 
@@ -841,7 +860,7 @@ function isInsideTypeFunctionCall(string, index) {
  * Also checks if there is a math operator in between
  *
  * @param {string} before - the input string that preceses the character
- * @returns {{ is: boolean, opsBetween: boolean }} `is`: there is a string; `opsBetween`: there are operators in between
+ * @returns {OperandCheck} `is`: there is a string; `opsBetween`: there are operators in between
  */
 function isStringBefore(before) {
   const result = { is: false, opsBetween: false };
@@ -852,10 +871,7 @@ function isStringBefore(before) {
   }
 
   // If it is quoted
-  if (
-    stringOpsClipped[stringOpsClipped.length - 1] === '"' ||
-    stringOpsClipped[stringOpsClipped.length - 1] === "'"
-  ) {
+  if (stringOpsClipped.at(-1) === '"' || stringOpsClipped.at(-1) === "'") {
     result.is = true;
   } else if (
     stringOpsClipped.search(
@@ -869,6 +885,10 @@ function isStringBefore(before) {
   return result;
 }
 
+/**
+ * @param {string} after
+ * @returns {boolean}
+ */
 function isStringAfter(after) {
   const stringTrimmed = after.trim();
 
@@ -877,10 +897,14 @@ function isStringAfter(after) {
 
   // e.g. `a1`, `a1a`, `a-1`, and even `--s323`
   return (
-    stringTrimmed.search(/^([a-z_][\w-]*|-+[a-z_][\w-]*)(?:$|[)}, ])/i) !== -1
+    stringTrimmed.search(/^(?:[a-z_][\w-]*|-+[a-z_][\w-]*)(?:$|[)}, ])/i) !== -1
   );
 }
 
+/**
+ * @param {string} after
+ * @returns {OperandCheck}
+ */
 function isInterpolationAfter(after) {
   const result = { is: false, opsBetween: false };
   const matches = after.match(/^\s*([+/*%-]\s*)*#\{/);
@@ -898,6 +922,10 @@ function isInterpolationAfter(after) {
   return result;
 }
 
+/**
+ * @param {string} after
+ * @returns {OperandCheck}
+ */
 function isParensAfter(after) {
   const result = { is: false, opsBetween: false };
   const matches = after.match(/^\s*([+/*%-]\s*)*\(/);
@@ -915,6 +943,10 @@ function isParensAfter(after) {
   return result;
 }
 
+/**
+ * @param {string} before
+ * @returns {boolean}
+ */
 function isParensBefore(before) {
   return before.search(/\)\s*$/) !== -1;
 }
@@ -924,7 +956,7 @@ function isParensBefore(before) {
  * Also checks if there is a math operator in between
  *
  * @param {string} before - the input string that preceses the character
- * @returns {{ is: boolean, opsBetween: boolean }} `is`: there is an interpolation; `opsBetween`: there are operators in between
+ * @returns {OperandCheck} `is`: there is an interpolation; `opsBetween`: there are operators in between
  */
 function isInterpolationBefore(before) {
   const result = { is: false, opsBetween: false };
@@ -935,20 +967,28 @@ function isInterpolationBefore(before) {
     result.opsBetween = true;
   }
 
-  if (beforeOpsClipped[beforeOpsClipped.length - 1] === "}") {
+  if (beforeOpsClipped.at(-1) === "}") {
     result.is = true;
   }
 
   return result;
 }
 
+/**
+ * @param {string} before
+ * @returns {boolean}
+ */
 function isValueWithUnitBefore(before) {
   // 1px, 0.1p-x, .2p-, 11.2pdf-df1df_
   // Surprisingly, ` d.10px` - .10px is separated from a sequence
   // and is considered a value with a unit
-  return before.trim().search(/(^|[/(, .])\d[\w-]+$/) !== -1;
+  return before.trim().search(/(?:^|[/(, .])\d[\w-]+$/) !== -1;
 }
 
+/**
+ * @param {string} after
+ * @returns {OperandCheck}
+ */
 function isValueWithUnitAfter(after) {
   const result = { is: false, opsBetween: false };
   // 1px, 0.1p-x, .2p-, 11.2pdf-dfd1f_
@@ -971,10 +1011,14 @@ function isValueWithUnitAfter(after) {
   return result;
 }
 
+/**
+ * @param {string} after
+ * @returns {OperandCheck}
+ */
 function isNumberAfter(after) {
   const result = { is: false, opsBetween: false };
   const matches = after.match(
-    /^\s*([+/*%-]\s*)*(\d+(\.\d+)?|\.\d+)(?:$|[)}, ])/
+    /^\s*([+/*%-]\s*)*(?:\d+(?:\.\d+)?|\.\d+)(?:$|[)}, ])/
   );
 
   if (matches) {
@@ -990,14 +1034,28 @@ function isNumberAfter(after) {
   return result;
 }
 
+/**
+ * @param {string} before
+ * @returns {boolean}
+ */
 function isNumberBefore(before) {
-  return before.trim().search(/(?:^|[/(){},\s])(\d+(\.\d+)?|\.\d+)$/) !== -1;
+  return (
+    before.trim().search(/(?:^|[/(){},\s])(?:\d+(?:\.\d+)?|\.\d+)$/) !== -1
+  );
 }
 
+/**
+ * @param {string} before
+ * @returns {boolean}
+ */
 function isVariableBefore(before) {
   return before.trim().search(/\$[\w-]+$/) !== -1;
 }
 
+/**
+ * @param {string} after
+ * @returns {OperandCheck}
+ */
 function isVariableAfter(after) {
   const result = { is: false, opsBetween: false };
   const matches = after.match(/^\s*([+/*%-]\s*)*\$/);
@@ -1015,14 +1073,26 @@ function isVariableAfter(after) {
   return result;
 }
 
+/**
+ * @param {string} before
+ * @returns {boolean}
+ */
 function isDotBefore(before) {
-  return before.slice(-1) === ".";
+  return before.at(-1) === ".";
 }
 
+/**
+ * @param {string} before
+ * @returns {boolean}
+ */
 function isFunctionBefore(before) {
   return before.trim().search(/[\w-]\(.*?\)\s*$/) !== -1;
 }
 
+/**
+ * @param {string} after
+ * @returns {OperandCheck}
+ */
 function isFunctionAfter(after) {
   const result = { is: false, opsBetween: false };
   // `-fn()` is a valid function name, so if a - should be a sign/operator,
@@ -1042,8 +1112,12 @@ function isFunctionAfter(after) {
   return result;
 }
 
+/**
+ * @param {string} before
+ * @returns {boolean}
+ */
 function isComparisonOperatorBefore(before) {
-  return before.search(/([><=!]=|[<>])\s+$/) !== -1;
+  return before.search(/(?:[><=!]=|[<>])\s+$/) !== -1;
 }
 
 /**
@@ -1056,12 +1130,20 @@ function isHexColor(string) {
   return string.trim().search(/^#(?:[\da-f]{3}|[\da-f]{6})$/i) !== -1;
 }
 
+/**
+ * @param {string} after
+ * @returns {boolean}
+ */
 function isHexColorAfter(after) {
-  const afterTrimmed = after.match(/(.*?)(?:[)},+/*%\-\s]|$)/)[1].trim();
+  const afterTrimmed = after.replace(/[)},+/*%\-\s].*$/s, "").trim();
 
   return isHexColor(afterTrimmed);
 }
 
+/**
+ * @param {string} before
+ * @returns {boolean}
+ */
 function isHexColorBefore(before) {
   return (
     before.search(/(?:[/(){},+*%\-s]|^)#(?:[\da-f]{3}|[\da-f]{6})$/i) !== -1
@@ -1083,11 +1165,16 @@ function isNoOperandBefore(string, index) {
   return before.length === 0 || before.search(/[({,]&/) !== -1;
 }
 
+/**
+ * @param {string} string
+ * @param {number} index
+ * @returns {boolean}
+ */
 function isPrecedingOperator(string, index) {
   let prevCharIndex = -1;
 
   for (let i = index - 1; i >= 0; i--) {
-    if (string[i].search(/\s/) === -1) {
+    if (string.charAt(i).search(/\s/) === -1) {
       prevCharIndex = i;
       break;
     }

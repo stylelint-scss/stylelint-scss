@@ -1,9 +1,13 @@
-// Remove empty lines before a node. Mutates the node.
-export default function removeEmptyLinesBefore(
-  node /*: postcss$node*/,
-  newline /*: '\n' | '\r\n'*/
-) /*: postcss$node*/ {
-  node.raws.before = node.raws.before.replace(/(\r?\n\s*\n)+/g, newline);
+/**
+ * Remove empty lines before a node. Mutates the node.
+ *
+ * @template {import('postcss').ChildNode} T
+ * @param {T} node
+ * @param {string} newline
+ * @returns {T}
+ */
+export default function removeEmptyLinesBefore(node, newline) {
+  node.raws.before = node.raws.before?.replace(/(\r?\n\s*\n)+/g, newline);
 
   return node;
 }

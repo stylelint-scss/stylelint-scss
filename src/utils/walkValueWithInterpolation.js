@@ -1,5 +1,7 @@
 import valueParser from "postcss-value-parser";
 
+/** @typedef {{ start: number, end: number }} TextRange */
+
 /**
  * Find the comments and the outermost `#{...}` interpolations (also those
  * inside strings and `url()`) of a SassScript value in one pass. A stack keeps
@@ -9,16 +11,18 @@ import valueParser from "postcss-value-parser";
  * them).
  *
  * @param {string} value
+ * @returns {{ comments: Array<TextRange>, interpolations: Array<TextRange> }}
  */
 function scan(value) {
   const comments = [];
   const interpolations = [];
+  /** @type {Array<{ type: string, start: number }>} */
   const stack = [];
 
   for (let i = 0; i < value.length; i++) {
     const char = value[i];
     const next = value[i + 1];
-    const top = stack[stack.length - 1];
+    const top = stack.at(-1);
 
     if (char === "\\") {
       i++;
@@ -38,7 +42,7 @@ function scan(value) {
     } else if (top && top.type !== "#{") {
       // Inside a string or an unquoted url(), only the above matters.
     } else if (char === '"' || char === "'") {
-      stack.push({ type: char });
+      stack.push({ type: char, start: i });
     } else if (char === "/" && (next === "*" || next === "/")) {
       const close = value.indexOf(next === "*" ? "*/" : "\n", i + 2);
       const end = close === -1 ? value.length : close + (next === "*" ? 2 : 0);
@@ -53,7 +57,7 @@ function scan(value) {
       /(?:^|[^\w-])url$/i.test(value.slice(0, i)) &&
       !/^\s*["']/.test(value.slice(i + 1))
     ) {
-      stack.push({ type: "url" });
+      stack.push({ type: "url", start: i });
     }
   }
 
@@ -64,8 +68,9 @@ function scan(value) {
  * Replace the given ranges of a string with a character, keeping its length.
  *
  * @param {string} value
- * @param {Array<{start: number, end: number}>} ranges
+ * @param {Array<TextRange>} ranges
  * @param {string} char
+ * @returns {string}
  */
 function mask(value, ranges, char) {
   return ranges.reduce(

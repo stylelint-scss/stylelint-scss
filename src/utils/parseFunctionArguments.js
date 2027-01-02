@@ -1,5 +1,12 @@
 import valueParser from "postcss-value-parser";
 
+/** @typedef {import('postcss-value-parser').Node} Node */
+/** @typedef {{ key?: string, value: string, index: number, endIndex: number }} FunctionArgument */
+
+/**
+ * @param {Array<Node> | undefined} nodes
+ * @returns {Array<Array<Node>>}
+ */
 export function groupByKeyValue(nodes) {
   if (!nodes) {
     return [];
@@ -19,49 +26,41 @@ export function groupByKeyValue(nodes) {
       groupIndex++;
     }
 
-    acc[groupIndex] = acc[groupIndex] || [];
+    const group = (acc[groupIndex] ??= []);
 
     if (!isComma) {
-      acc[groupIndex].push(node);
+      group.push(node);
     }
 
     return acc;
-  }, []);
+  }, /** @type {Array<Array<Node>>} */ ([]));
 }
 
+/**
+ * @param {Array<Node>} nodes - Must not be empty
+ * @returns {FunctionArgument}
+ */
 export function mapToKeyValue(nodes) {
-  const keyVal = nodes.reduce((acc, currentNode, i) => {
-    if (acc.length === 1) {
-      return acc;
-    }
+  const [firstNode, secondNode] = /** @type {[Node, ...Array<Node>]} */ (nodes);
+  const index = firstNode.sourceIndex;
+  const endIndex = (nodes.at(-1) ?? firstNode).sourceEndIndex;
 
-    const nextNode = nodes[i + 1];
-    const isNextNodeColon =
-      nextNode && nextNode.type === "div" && nextNode.value === ":";
+  if (secondNode?.type === "div" && secondNode.value === ":") {
+    return {
+      key: valueParser.stringify(firstNode),
+      value: valueParser.stringify(nodes.slice(2)),
+      index,
+      endIndex
+    };
+  }
 
-    if (isNextNodeColon) {
-      acc.push({
-        key: valueParser.stringify(currentNode),
-        value: valueParser.stringify(nodes.slice(2)),
-        index: currentNode.sourceIndex,
-        endIndex: nodes.at(-1).sourceEndIndex
-      });
-
-      return acc;
-    }
-
-    acc.push({
-      value: valueParser.stringify(nodes),
-      index: currentNode.sourceIndex,
-      endIndex: nodes.at(-1).sourceEndIndex
-    });
-
-    return acc;
-  }, []);
-
-  return keyVal[0];
+  return { value: valueParser.stringify(nodes), index, endIndex };
 }
 
+/**
+ * @param {string} value
+ * @returns {Array<FunctionArgument>}
+ */
 export function parseFunctionArguments(value) {
   const { nodes } = valueParser(value);
   const [firstNode] = nodes;

@@ -13,11 +13,14 @@ export default function hasInterpolatingAmpersand(selector) {
       continue;
     }
 
-    if (selector[i - 1] !== undefined && !isCombinator(selector[i - 1])) {
+    const before = selector[i - 1];
+    const after = selector[i + 1];
+
+    if (before !== undefined && !isCombinator(before)) {
       return true;
     }
 
-    if (selector[i + 1] !== undefined && !isCombinator(selector[i + 1])) {
+    if (after !== undefined && !isCombinator(after)) {
       return true;
     }
   }
@@ -25,6 +28,10 @@ export default function hasInterpolatingAmpersand(selector) {
   return false;
 }
 
+/**
+ * @param {string} x
+ * @returns {boolean}
+ */
 function isCombinator(x) {
   return /[\s+>~]/.test(x);
 }
