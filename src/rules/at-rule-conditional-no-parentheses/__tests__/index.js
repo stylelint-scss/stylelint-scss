@@ -197,6 +197,54 @@ testRule({
       endColumn: 39,
       message: messages.rejected,
       description: "issue #578"
+    },
+    {
+      code: "@if /* comment */ (true) {}",
+      fixed: "@if /* comment */ true {}",
+      message: messages.rejected,
+      description: "keeps a comment before the parentheses"
+    },
+    {
+      code: "@if (/* comment */ true) {}",
+      fixed: "@if /* comment */ true {}",
+      message: messages.rejected,
+      description: "keeps a comment inside the parentheses"
+    },
+    {
+      code: "@while (true /* comment */) {}",
+      fixed: "@while true /* comment */ {}",
+      message: messages.rejected,
+      description: "keeps a comment at the end of the parentheses"
+    },
+    {
+      code: "@if true {} @else if /* comment */ (false) {}",
+      fixed: "@if true {} @else if /* comment */ false {}",
+      message: messages.rejected,
+      description: "keeps a comment in @else if"
+    },
+    {
+      code: "@if (true) /* comment */ and (false) {}",
+      fixed: "@if true /* comment */ and false {}",
+      message: messages.rejected,
+      description: "keeps a comment before a logical keyword"
+    },
+    {
+      code: "@if (true) and /* comment */ (false) {}",
+      fixed: "@if true and /* comment */ false {}",
+      message: messages.rejected,
+      description: "keeps a comment after a logical keyword"
+    },
+    {
+      code: "@if (true /* ) */) {}",
+      fixed: "@if true /* ) */ {}",
+      message: messages.rejected,
+      description: "ignores a closing parenthesis inside a comment"
+    },
+    {
+      code: '@if ($foo == ")") {}',
+      fixed: '@if $foo == ")" {}',
+      message: messages.rejected,
+      description: "ignores a closing parenthesis inside a string"
     }
   ]
 });

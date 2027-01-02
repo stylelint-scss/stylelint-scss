@@ -34,27 +34,49 @@ function stripOuterParens(str) {
   return str.slice(1, -1).trim();
 }
 
+// Split off any comments at the start of a string, keeping them intact so
+// the fix does not delete them. The returned prefix ends with whitespace.
+function extractLeadingComments(str) {
+  const match = str.match(/^(?:\s*(?:\/\*[\s\S]*?\*\/|\/\/[^\n]*(?:\n|$)))+/);
+
+  if (!match) {
+    return ["", str];
+  }
+
+  let prefix = match[0];
+  const rest = str.slice(prefix.length).trimStart();
+
+  if (!/\s$/.test(prefix)) {
+    prefix += " ";
+  }
+
+  return [prefix, rest];
+}
+
 function processLogicalExpression(str) {
-  const keywordMatch = str.match(regexes.logicalKeyword);
+  const [comments, rest] = extractLeadingComments(str);
+  const keywordMatch = rest.match(regexes.logicalKeyword);
 
   if (!keywordMatch) {
     return str;
   }
 
   const keyword = keywordMatch[0];
-  const afterKeyword = str.slice(keyword.length).trim();
+  const afterKeyword = rest.slice(keyword.length).trim();
+  const [innerComments, innerRest] = extractLeadingComments(afterKeyword);
 
   // Keyword followed by outer parens - remove them
-  if (regexes.outerParens.test(afterKeyword)) {
-    return `${keyword}${stripOuterParens(afterKeyword)}`;
+  if (regexes.outerParens.test(innerRest)) {
+    return `${comments}${keyword}${innerComments}${stripOuterParens(innerRest)}`;
   }
 
   // Continue processing remaining content
-  return `${keyword}${processLogicalExpression(afterKeyword)}`;
+  return `${comments}${keyword}${processLogicalExpression(afterKeyword)}`;
 }
 
 function removeOuterParens(str) {
-  const trimmed = str.trim();
+  const [comments, rest] = extractLeadingComments(str.trim());
+  const trimmed = rest;
 
   if (!regexes.outerParens.test(trimmed)) {
     return str;
@@ -64,7 +86,36 @@ function removeOuterParens(str) {
   let endIndex = 0;
 
   for (let i = 0; i < trimmed.length; i++) {
-    if (trimmed[i] === "(") depth++;
+    const char = trimmed[i];
+    const next = trimmed[i + 1];
+
+    // Skip comments and strings so parentheses inside them are not counted
+    if (char === "/" && next === "*") {
+      const close = trimmed.indexOf("*/", i + 2);
+
+      i = close === -1 ? trimmed.length : close + 1;
+      continue;
+    }
+
+    if (char === "/" && next === "/") {
+      const close = trimmed.indexOf("\n", i + 2);
+
+      i = close === -1 ? trimmed.length : close;
+      continue;
+    }
+
+    if (char === '"' || char === "'") {
+      i++;
+
+      while (i < trimmed.length && trimmed[i] !== char) {
+        if (trimmed[i] === "\\") i++;
+
+        i++;
+      }
+      continue;
+    }
+
+    if (char === "(") depth++;
     else if (trimmed[i] === ")") depth--;
 
     if (depth === 0) {
@@ -79,10 +130,10 @@ function removeOuterParens(str) {
   const contentAfter = trimmed.substring(endIndex + 1).trim();
 
   if (!contentAfter) {
-    return contentInside;
+    return comments + contentInside;
   }
 
-  return `${contentInside} ${processLogicalExpression(contentAfter)}`;
+  return `${comments}${contentInside} ${processLogicalExpression(contentAfter)}`;
 }
 
 function report(atrule, result, fix) {
@@ -116,8 +167,12 @@ function rule(primary) {
         let startIndex = 0;
         let prefix = "";
 
+        // Work on the raw params. The parsed params have comments stripped
+        // out, so fixing those would delete the comments.
+        const rawParams = atrule.raws.params?.raw ?? atrule.params;
+
         if (atrule.name === "else") {
-          const ifMatch = atrule.params.match(regexes.elseIf);
+          const ifMatch = rawParams.match(regexes.elseIf);
 
           if (ifMatch) {
             prefix = "if ";
@@ -125,12 +180,19 @@ function rule(primary) {
           }
         }
 
-        if (atrule.name !== "else") {
+        if (
+          atrule.name !== "else" &&
+          !/\/\*|\/\//.test(atrule.raws.afterName ?? "")
+        ) {
           atrule.raws.afterName = " ";
         }
 
         atrule.params =
-          prefix + removeOuterParens(atrule.params.substring(startIndex));
+          prefix + removeOuterParens(rawParams.substring(startIndex));
+
+        if (atrule.raws.params) {
+          delete atrule.raws.params;
+        }
       };
 
       if (atrule.name === "else") {
